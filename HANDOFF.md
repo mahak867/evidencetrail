@@ -95,7 +95,7 @@ Official selection criteria (brochure, no weights given): problem validation and
 
 ## 6. Round 2 plan (12–13 Dec), in priority order
 1. **Port to the OpenTelemetry Demo** (Astronomy Shop). Use its flagd feature flags for faults (e.g. `paymentFailure`, `cartFailure`, `productCatalogFailure`, `adHighCpu`, `kafkaQueueProblems`; check `src/flagd/demo.flagd.json` for the current names). Adapt `telemetry.py` service names and queries; keep ShopSim as a fallback.
-2. **Run the same baseline comparison on the OTel Demo** and publish it. This comparison is the one thing comparable projects do not show; make it the headline.
+2. **Run the same baseline comparison on the OTel Demo** and publish it. Lead with the measured gain over a single Gemini prompt (0 vs 2 confident wrong answers; 0 vs 5 counting fault type). A baseline comparison alone is not unique: other public projects also publish one.
 3. **Deploy on Google Cloud Run** (investigator + UI; telemetry backends on a small VM or GKE Autopilot).
 4. **Verify recovery after a fix** and **auto-generate a postmortem** from the timeline (claims must cite evidence).
 5. Rehearse a 5–7 minute live demo with the recorded replay (`/api/recorded`, static site) as the backup if Gemini is overloaded.
