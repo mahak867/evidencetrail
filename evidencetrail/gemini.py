@@ -21,6 +21,14 @@ REASONING = os.environ.get("GEMINI_REASONING", "none")
 FALLBACKS = [m for m in os.environ.get("GEMINI_FALLBACKS", "gemini-3-flash-preview,gemini-3.5-flash,gemini-flash-latest,gemini-flash-lite-latest").split(",") if m]
 
 
+def _price(name: str) -> float | None:
+    """Optional USD per 1M tokens from the environment; never defaulted."""
+    try:
+        return float(os.environ[name])
+    except (KeyError, ValueError):
+        return None
+
+
 PASSES = max(1, int(os.environ.get("GEMINI_PASSES", "2")))
 PASS_WAIT_S = float(os.environ.get("GEMINI_PASS_WAIT_S", "30"))
 
@@ -39,7 +47,14 @@ class Usage:
     wait_s: float = 0.0  # time lost to back-off and failed/overloaded calls (provider-side)
 
     def as_dict(self):
-        return dict(vars(self), wait_s=round(self.wait_s, 1), total_tokens=self.prompt_tokens + self.completion_tokens)
+        d = dict(vars(self), wait_s=round(self.wait_s, 1), total_tokens=self.prompt_tokens + self.completion_tokens)
+        p_in, p_out = _price("GEMINI_PRICE_IN_PER_M"), _price("GEMINI_PRICE_OUT_PER_M")
+        if p_in is not None and p_out is not None:
+            d["est_cost_usd"] = round((self.prompt_tokens * p_in + self.completion_tokens * p_out) / 1e6, 6)
+        elif p_in is not None or p_out is not None:
+            # only one price given: apply it to total tokens
+            d["est_cost_usd"] = round(d["total_tokens"] * (p_in if p_in is not None else p_out) / 1e6, 6)
+        return d
 
 
 @dataclass

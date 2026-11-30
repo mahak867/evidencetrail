@@ -2,6 +2,7 @@
 
 B0  single-prompt Gemini: the alert plus a tail of raw logs from every service, one call,
     no tools, no topology. This is "paste logs into a chat model".
+B2  topology only (no AI): EvidenceTrail's suspect heuristic over health + call graph, no model.
 B1  dashboard rule: blame the service whose error ratio rose most; if no error change,
     the service whose p95 latency rose most. This is what a dashboard-driven triage does.
 """
@@ -12,7 +13,7 @@ import re
 import time
 
 from .gemini import Gemini, GeminiUnavailable
-from .investigator import FAULT_TYPES
+from .investigator import FAULT_TYPES, suspects
 from .safety import SERVICES
 from .telemetry import Window, make_telemetry
 
@@ -39,6 +40,18 @@ def b1_dashboard_rule(window_s: int = 120, window: Window | None = None) -> dict
     return {"method": "B1_dashboard_rule", "root_cause_service": ranked[0] if ranked else None, "fault_type": None,
             "ranked_candidates": ranked[:3], "verdict": "DIAGNOSIS", "elapsed_s": round(time.time() - t0, 1),
             "usage": {"total_tokens": 0, "calls": 0}}
+
+
+def b2_topology_only(window_s: int = 120, window: Window | None = None) -> dict:
+    """No-AI baseline: the same health scan and call graph EvidenceTrail uses, plus its suspect
+    heuristic, but no model, no evidence gate. Isolates what the LLM adds on top of topology."""
+    t0 = time.time()
+    tel = make_telemetry(window, window_s)
+    sus = suspects(tel.service_health(), tel.dependency_graph()["edges"])
+    names = [s["service"] for s in sus]
+    return {"method": "B2_topology_only", "root_cause_service": names[0] if names else None, "fault_type": None,
+            "ranked_candidates": names[:3], "verdict": "DIAGNOSIS" if names else "INCONCLUSIVE",
+            "elapsed_s": round(time.time() - t0, 1), "usage": {"total_tokens": 0, "calls": 0}}
 
 
 B0_PROMPT = """You are helping an on-call engineer. An alert fired: {alert}

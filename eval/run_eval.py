@@ -20,7 +20,7 @@ import time
 import yaml
 
 from evidencetrail import faults
-from evidencetrail.baselines import b0_single_prompt, b1_dashboard_rule
+from evidencetrail.baselines import b0_single_prompt, b1_dashboard_rule, b2_topology_only
 from evidencetrail.investigator import investigate
 from evidencetrail.telemetry import Window
 
@@ -49,7 +49,7 @@ def score(res: dict, truth_svc: str, truth_type: str) -> dict:
     top1 = res.get("root_cause_service") == truth_svc and res.get("verdict") == "DIAGNOSIS"
     return {"top1": top1, "top3": truth_svc in ranked[:3] or top1,
             # methods that name a fault type are scored on it; a failed or empty answer counts as a miss
-            "type_ok": (res.get("fault_type") == truth_type) if res.get("method") != "B1_dashboard_rule" else None,
+            "type_ok": (res.get("fault_type") == truth_type) if res.get("method") not in ("B1_dashboard_rule", "B2_topology_only") else None,
             "inconclusive": res.get("verdict") == "INCONCLUSIVE", "failed": res.get("verdict") == "FAILED"}
 
 
@@ -68,6 +68,7 @@ def run_one(sc: dict) -> dict:
     win = Window.last(WINDOW_S)  # frozen: every method sees exactly the same telemetry window
     out["window"] = [win.start, win.end]
     for name, fn in (("B1_dashboard_rule", lambda: b1_dashboard_rule(window=win)),
+                     ("B2_topology_only", lambda: b2_topology_only(window=win)),
                      ("B0_single_prompt", lambda: b0_single_prompt(sc["alert"], window=win)),
                      ("EvidenceTrail", lambda: investigate(sc["alert"], window=win)),
                      ("EvidenceTrail_ADK", lambda: investigate(sc["alert"], window=win, engine="adk"))):
@@ -84,7 +85,8 @@ def run_one(sc: dict) -> dict:
 
 
 def report(runs: list[dict]) -> str:
-    methods = ["B1_dashboard_rule", "B0_single_prompt", "EvidenceTrail", "EvidenceTrail_ADK"]
+    methods = [m for m in ["B1_dashboard_rule", "B2_topology_only", "B0_single_prompt", "EvidenceTrail", "EvidenceTrail_ADK"]
+               if any(m in r["methods"] for r in runs)]
     n = len(runs)
     lines = [f"# EvidenceTrail evaluation scorecard ({SET} set)", "",
              f"- Scenarios: **{n}** injected faults across **{len({r['truth']['fault_type'] for r in runs})}** fault types "
@@ -104,7 +106,7 @@ def report(runs: list[dict]) -> str:
         times = sorted(x.get("elapsed_s") or 0 for x in rs)
         toks = sorted((x.get("usage") or {}).get("total_tokens", 0) for x in rs)
         ci = lambda k, nn: f"{k}/{nn} = {k/nn:.0%} [{wilson(k, nn)[0]:.0%}–{wilson(k, nn)[1]:.0%}]" if nn else "n/a"
-        lines.append(f"| {m} | {ci(k1, n)} | {ci(k3, n)} | {ci(kt, len(typed)) if m != 'B1_dashboard_rule' else 'n/a (no type)'} "
+        lines.append(f"| {m} | {ci(k1, n)} | {ci(k3, n)} | {ci(kt, len(typed)) if m not in ('B1_dashboard_rule', 'B2_topology_only') else 'n/a (no type)'} "
                      f"| {inc} | {fail} | {times[len(times)//2] if times else '-'} | {toks[len(toks)//2] if toks else '-'} |")
     et = [r["methods"].get("EvidenceTrail", {}) for r in runs]
     precs = [x["evidence_precision"] for x in et if x.get("evidence_precision") is not None]
@@ -125,6 +127,7 @@ def report(runs: list[dict]) -> str:
                      f"| {cell('EvidenceTrail')} | {e.get('verdict')} | {e.get('confidence', '-')} | {e.get('elapsed_s')} |")
     usage = [x.get("usage") or {} for x in et]
     tot = sum(u.get("total_tokens", 0) for u in usage)
+    costs = [u["est_cost_usd"] for u in usage if u.get("est_cost_usd") is not None]
     lines += ["", "## Cost and reliability", "",
               f"- EvidenceTrail total tokens: {tot:,} over {n} investigations. Per investigation: median "
               f"{statistics.median_high(u.get('total_tokens', 0) for u in usage):,.0f} tokens (mean {tot/max(n,1):,.0f}).",
@@ -133,6 +136,8 @@ def report(runs: list[dict]) -> str:
               f"- Gemini retries (429/5xx with backoff): {sum(u.get('retries', 0) for u in usage)}; "
               f"hard failures: {sum(u.get('failures', 0) for u in usage)}. Models used: "
               f"{sorted({m for x in et for m in (x.get('model') or '').split(',') if m})}.",
+              *([f"- Estimated cost per investigation (from GEMINI_PRICE_IN_PER_M / GEMINI_PRICE_OUT_PER_M): median "
+                 f"${statistics.median_high(costs):.4f} (total ${sum(costs):.4f} over {len(costs)} investigations)."] if costs else []),
               "- Free-tier Gemini latency varies a lot with demand; elapsed time includes retry back-off.",
               (f"- Median EvidenceTrail time excluding provider back-off/overload waits: "
                f"{sorted(max(0, (x.get('elapsed_s') or 0) - (x.get('usage') or {}).get('wait_s', 0)) for x in et)[len(et)//2]:.1f}s"
