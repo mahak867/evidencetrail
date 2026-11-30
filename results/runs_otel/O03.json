@@ -1,0 +1,1301 @@
+{
+ "scenario": {
+  "id": "O03",
+  "service": "cart",
+  "kind": "cartFailure",
+  "alert": "checkout error rate above 5% for 1m (SLO burn)"
+ },
+ "truth": {
+  "service": "cart",
+  "fault_type": "code_error"
+ },
+ "injected_at": 1796024006.5239751,
+ "methods": {
+  "B1_dashboard_rule": {
+   "method": "B1_dashboard_rule",
+   "root_cause_service": "email",
+   "fault_type": null,
+   "ranked_candidates": [
+    "email",
+    "cart",
+    "checkout"
+   ],
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 0.1,
+   "usage": {
+    "total_tokens": 0,
+    "calls": 0
+   },
+   "score": {
+    "top1": false,
+    "top3": true,
+    "type_ok": null,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "B2_topology_only": {
+   "method": "B2_topology_only",
+   "root_cause_service": "cart",
+   "fault_type": null,
+   "ranked_candidates": [
+    "cart"
+   ],
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 0.3,
+   "usage": {
+    "total_tokens": 0,
+    "calls": 0
+   },
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": null,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "B0_single_prompt": {
+   "method": "B0_single_prompt",
+   "root_cause_service": "cart",
+   "fault_type": "crash_or_unreachable",
+   "ranked_candidates": [
+    "cart",
+    "checkout",
+    "redis"
+   ],
+   "summary": "The checkout service experienced errors because the cart service failed to connect to its backing store (Redis), as evidenced by the log: 'cart ERROR Wasn't able to connect to redis'.",
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 2.3,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 19558,
+    "completion_tokens": 79,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 19637
+   },
+   "model": "gemini-3.1-flash-lite",
+   "prompt_chars": 35472,
+   "error": null,
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": false,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "EvidenceTrail": {
+   "alert": "checkout error rate above 5% for 1m (SLO burn)",
+   "model": "gemini-3.1-flash-lite",
+   "elapsed_s": 4.8,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 5862,
+    "completion_tokens": 325,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 6187
+   },
+   "trail": [
+    {
+     "step": "scan",
+     "t": 0,
+     "dur": 0.31,
+     "health_evidence_id": "M-01e777",
+     "graph_evidence_id": "T-214597",
+     "suspects": [
+      {
+       "service": "cart",
+       "anomalous_dependencies": [],
+       "deepest": true,
+       "health": {
+        "rps": 3.75,
+        "error_ratio": 0.029,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 14.4,
+        "baseline_p95_ms": 7.2,
+        "callers_error_ratio": 0.029,
+        "called_by": [
+         "checkout",
+         "frontend"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "POST /oteldemo.CartService/EmptyCart",
+        "worst_op_error_ratio": 0.47,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+        "worst_op_p95_ms": 98.9,
+        "baseline_worst_op_p95_ms": 7.2,
+        "cpu_percent": 2.0,
+        "baseline_cpu_percent": 1.0,
+        "memory_mb": 37.2,
+        "baseline_memory_mb": 27.6
+       }
+      }
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "cart",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.31,
+     "dur": 0.15,
+     "evidence_ids": [
+      "L-2fc1c2"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_error_traces",
+     "args": {
+      "service": "checkout"
+     },
+     "t": 0.31,
+     "dur": 0.15,
+     "evidence_ids": [
+      "T-a23e9e",
+      "T-e34fe1",
+      "T-22282e",
+      "T-ac48eb",
+      "T-d8be04"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_recent_changes",
+     "args": {},
+     "t": 0.31,
+     "dur": 0.15,
+     "evidence_ids": []
+    },
+    {
+     "step": "llm",
+     "t": 0.46,
+     "dur": 4.37,
+     "tokens": 6187,
+     "model": "gemini-3.1-flash-lite",
+     "requested": [
+      "submit_diagnosis"
+     ]
+    }
+   ],
+   "topology_suspects": [
+    "cart"
+   ],
+   "verdict": "DIAGNOSIS",
+   "root_cause_service": "cart",
+   "fault_type": "crash_or_unreachable",
+   "ranked_candidates": [
+    "cart",
+    "checkout",
+    "frontend"
+   ],
+   "confidence": 1.0,
+   "summary": "The cart service is failing due to an inability to connect to its Redis backend, causing errors in the EmptyCart operation which propagate to the checkout service. No recent deployments or configuration changes were identified.",
+   "claims": [
+    {
+     "text": "The cart service is failing to connect to its Redis backend, which is causing errors in the EmptyCart operation.",
+     "evidence_ids": [
+      "L-2fc1c2"
+     ],
+     "quote": "Wasn't able to connect to redis",
+     "is_root_cause_claim": true,
+     "evidence": [
+      {
+       "id": "L-2fc1c2",
+       "kind": "log",
+       "ref": "opensearch:cart:zmBhK6IBqjqp",
+       "text": "Wasn't able to connect to redis",
+       "meta": {
+        "service": "cart",
+        "line": "zmBhK6IBqjqp043vMAlu",
+        "ts": "2026-11-30T07:35:18.285Z",
+        "level": "ERROR",
+        "trace_id": "52ca1c0917405195728a4f07bb811990",
+        "count_in_window": 13
+       }
+      }
+     ]
+    },
+    {
+     "evidence_ids": [
+      "T-a23e9e",
+      "T-e34fe1",
+      "T-22282e",
+      "T-ac48eb",
+      "T-d8be04"
+     ],
+     "quote": "Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis",
+     "text": "Checkout service requests are failing because they depend on the cart service, which is experiencing connectivity issues with Redis.",
+     "is_root_cause_claim": false,
+     "evidence": [
+      {
+       "id": "T-a23e9e",
+       "kind": "trace",
+       "ref": "trace:52ca1c0917405195",
+       "text": "trace 52ca1c0917405195728a4f07bb811990: failing server spans in call order: cart(POST /oteldemo.CartService/EmptyCart, 55.3ms); deepest failing service: cart; failing calls: checkout -> cart [oteldemo.CartService/EmptyCart]: Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis\n   at cart.cartstore.ValkeyCartStore.EnsureRedisConnected() in /usr/src/",
+       "meta": {
+        "trace_id": "52ca1c0917405195728a4f07bb811990",
+        "deepest": "cart"
+       }
+      },
+      {
+       "id": "T-e34fe1",
+       "kind": "trace",
+       "ref": "trace:fc89d8e4d37bae00",
+       "text": "trace fc89d8e4d37bae00ea935d5dd17dc2f6: failing server spans in call order: cart(POST /oteldemo.CartService/EmptyCart, 54.5ms); deepest failing service: cart; failing calls: checkout -> cart [oteldemo.CartService/EmptyCart]: Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis\n   at cart.cartstore.ValkeyCartStore.EnsureRedisConnected() in /usr/src/",
+       "meta": {
+        "trace_id": "fc89d8e4d37bae00ea935d5dd17dc2f6",
+        "deepest": "cart"
+       }
+      },
+      {
+       "id": "T-22282e",
+       "kind": "trace",
+       "ref": "trace:bb4cd5795273c196",
+       "text": "trace bb4cd5795273c1968e58a9fd5a0d94f8: failing server spans in call order: cart(POST /oteldemo.CartService/EmptyCart, 52.6ms); deepest failing service: cart; failing calls: checkout -> cart [oteldemo.CartService/EmptyCart]: Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis\n   at cart.cartstore.ValkeyCartStore.EnsureRedisConnected() in /usr/src/",
+       "meta": {
+        "trace_id": "bb4cd5795273c1968e58a9fd5a0d94f8",
+        "deepest": "cart"
+       }
+      },
+      {
+       "id": "T-ac48eb",
+       "kind": "trace",
+       "ref": "trace:94f8a23b086f1898",
+       "text": "trace 94f8a23b086f18982b58eff91d8735f4: failing server spans in call order: cart(POST /oteldemo.CartService/EmptyCart, 76.1ms); deepest failing service: cart; failing calls: checkout -> cart [oteldemo.CartService/EmptyCart]: Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis\n   at cart.cartstore.ValkeyCartStore.EnsureRedisConnected() in /usr/src/",
+       "meta": {
+        "trace_id": "94f8a23b086f18982b58eff91d8735f4",
+        "deepest": "cart"
+       }
+      },
+      {
+       "id": "T-d8be04",
+       "kind": "trace",
+       "ref": "trace:19144cd0f722ffa0",
+       "text": "trace 19144cd0f722ffa0e17824d0958f6bc4: failing server spans in call order: cart(POST /oteldemo.CartService/EmptyCart, 58.5ms); deepest failing service: cart; failing calls: checkout -> cart [oteldemo.CartService/EmptyCart]: Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis\n   at cart.cartstore.ValkeyCartStore.EnsureRedisConnected() in /usr/src/",
+       "meta": {
+        "trace_id": "19144cd0f722ffa0e17824d0958f6bc4",
+        "deepest": "cart"
+       }
+      }
+     ]
+    }
+   ],
+   "dropped_claims": [],
+   "evidence_precision": 1.0,
+   "rejected_hypotheses": [],
+   "suggested_action": {
+    "action": "restart_service",
+    "service": "cart",
+    "why": "The cart service is unable to connect to its Redis dependency; a restart may resolve transient connectivity issues.",
+    "risk": "risky",
+    "description": "Restarts the service container; in-flight requests fail",
+    "dry_run": "docker restart cart  (OpenTelemetry Demo test env)"
+   },
+   "evidence_items": 8,
+   "health": {
+    "ad": {
+     "rps": 0.68,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 6.4,
+     "baseline_p95_ms": 5.8,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.AdService/GetAds",
+     "worst_op_p95_ms": 7.0,
+     "baseline_worst_op_p95_ms": 5.9,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.2,
+     "memory_mb": 246.4,
+     "baseline_memory_mb": 246.2
+    },
+    "cart": {
+     "rps": 3.75,
+     "error_ratio": 0.029,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 14.4,
+     "baseline_p95_ms": 7.2,
+     "callers_error_ratio": 0.029,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_error_ratio": 0.47,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_p95_ms": 98.9,
+     "baseline_worst_op_p95_ms": 7.2,
+     "cpu_percent": 2.0,
+     "baseline_cpu_percent": 1.0,
+     "memory_mb": 37.2,
+     "baseline_memory_mb": 27.6
+    },
+    "checkout": {
+     "rps": 0.26,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 365.0,
+     "baseline_p95_ms": 191.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_p95_ms": 365.0,
+     "baseline_worst_op_p95_ms": 191.0,
+     "cpu_percent": 4.5,
+     "baseline_cpu_percent": 4.3,
+     "memory_mb": 12.3,
+     "baseline_memory_mb": 11.0
+    },
+    "currency": {
+     "rps": 2.56,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CurrencyService/Convert",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 0.8,
+     "memory_mb": 2.5,
+     "baseline_memory_mb": 2.5
+    },
+    "email": {
+     "rps": 0.26,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 23.0,
+     "baseline_p95_ms": 9.1,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /send_order_confirmation",
+     "worst_op_p95_ms": 23.0,
+     "baseline_worst_op_p95_ms": 9.1,
+     "cpu_percent": 2.1,
+     "baseline_cpu_percent": 2.2,
+     "memory_mb": 51.1,
+     "baseline_memory_mb": 50.3
+    },
+    "frontend": {
+     "rps": 27.78,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 48.7,
+     "baseline_p95_ms": 46.6,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /api/checkout",
+     "worst_op_p95_ms": 382.5,
+     "baseline_worst_op_p95_ms": 194.3,
+     "cpu_percent": 9.4,
+     "baseline_cpu_percent": 9.6,
+     "memory_mb": 113.0,
+     "baseline_memory_mb": 110.5
+    },
+    "frontend-proxy": {
+     "rps": 27.21,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 49.5,
+     "baseline_p95_ms": 47.2,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST",
+     "worst_op_p95_ms": 4383.0,
+     "baseline_worst_op_p95_ms": 4406.0,
+     "cpu_percent": 3.7,
+     "baseline_cpu_percent": 3.8,
+     "memory_mb": 23.4,
+     "baseline_memory_mb": 23.3
+    },
+    "image-provider": {
+     "rps": 7.0,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /status",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.4,
+     "baseline_memory_mb": 4.4
+    },
+    "payment": {
+     "rps": 0.25,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.7,
+     "baseline_p95_ms": 7.2,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_p95_ms": 7.7,
+     "baseline_worst_op_p95_ms": 7.2,
+     "cpu_percent": 15.3,
+     "baseline_cpu_percent": 15.4,
+     "memory_mb": 115.0,
+     "baseline_memory_mb": 85.8
+    },
+    "product-catalog": {
+     "rps": 11.76,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 43.1,
+     "baseline_p95_ms": 44.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend",
+      "recommendation"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_p95_ms": 44.4,
+     "baseline_worst_op_p95_ms": 45.0,
+     "cpu_percent": 4.5,
+     "baseline_cpu_percent": 4.6,
+     "memory_mb": 11.1,
+     "baseline_memory_mb": 10.8
+    },
+    "quote": {
+     "rps": 0.46,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 2.0,
+     "baseline_p95_ms": 2.1,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /getquote",
+     "worst_op_p95_ms": 2.0,
+     "baseline_worst_op_p95_ms": 2.1,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.1,
+     "memory_mb": 18.4,
+     "baseline_memory_mb": 18.2
+    },
+    "recommendation": {
+     "rps": 1.75,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 31.6,
+     "baseline_p95_ms": 38.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.RecommendationService/ListRecommendations",
+     "worst_op_p95_ms": 31.6,
+     "baseline_worst_op_p95_ms": 38.0,
+     "cpu_percent": 1.6,
+     "baseline_cpu_percent": 1.8,
+     "memory_mb": 193.9,
+     "baseline_memory_mb": 193.5
+    },
+    "shipping": {
+     "rps": 0.71,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 5.9,
+     "baseline_p95_ms": 9.2,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /get-quote",
+     "worst_op_p95_ms": 5.9,
+     "baseline_worst_op_p95_ms": 12.0,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.6,
+     "memory_mb": 4.0,
+     "baseline_memory_mb": 4.0
+    }
+   },
+   "edges": [
+    {
+     "caller": "cart",
+     "callee": "flagd",
+     "calls": 119
+    },
+    {
+     "caller": "checkout",
+     "callee": "cart",
+     "calls": 58
+    },
+    {
+     "caller": "checkout",
+     "callee": "currency",
+     "calls": 80
+    },
+    {
+     "caller": "checkout",
+     "callee": "email",
+     "calls": 29
+    },
+    {
+     "caller": "checkout",
+     "callee": "payment",
+     "calls": 29
+    },
+    {
+     "caller": "checkout",
+     "callee": "product-catalog",
+     "calls": 51
+    },
+    {
+     "caller": "checkout",
+     "callee": "shipping",
+     "calls": 58
+    },
+    {
+     "caller": "frontend",
+     "callee": "cart",
+     "calls": 115
+    },
+    {
+     "caller": "frontend",
+     "callee": "checkout",
+     "calls": 29
+    },
+    {
+     "caller": "frontend",
+     "callee": "currency",
+     "calls": 10
+    },
+    {
+     "caller": "frontend",
+     "callee": "product-catalog",
+     "calls": 119
+    },
+    {
+     "caller": "frontend",
+     "callee": "recommendation",
+     "calls": 8
+    },
+    {
+     "caller": "frontend-proxy",
+     "callee": "frontend",
+     "calls": 200
+    },
+    {
+     "caller": "frontend-web",
+     "callee": "frontend-proxy",
+     "calls": 14
+    },
+    {
+     "caller": "load-generator",
+     "callee": "frontend-proxy",
+     "calls": 148
+    },
+    {
+     "caller": "recommendation",
+     "callee": "product-catalog",
+     "calls": 4
+    },
+    {
+     "caller": "shipping",
+     "callee": "quote",
+     "calls": 29
+    }
+   ],
+   "suspects": [
+    {
+     "service": "cart",
+     "anomalous_dependencies": [],
+     "deepest": true,
+     "health": {
+      "rps": 3.75,
+      "error_ratio": 0.029,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 14.4,
+      "baseline_p95_ms": 7.2,
+      "callers_error_ratio": 0.029,
+      "called_by": [
+       "checkout",
+       "frontend"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "POST /oteldemo.CartService/EmptyCart",
+      "worst_op_error_ratio": 0.47,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+      "worst_op_p95_ms": 98.9,
+      "baseline_worst_op_p95_ms": 7.2,
+      "cpu_percent": 2.0,
+      "baseline_cpu_percent": 1.0,
+      "memory_mb": 37.2,
+      "baseline_memory_mb": 27.6
+     }
+    }
+   ],
+   "engine": "native",
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": false,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "EvidenceTrail_ADK": {
+   "alert": "checkout error rate above 5% for 1m (SLO burn)",
+   "model": "gemini-3.1-flash-lite",
+   "elapsed_s": 2.4,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 5828,
+    "completion_tokens": 289,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 6117
+   },
+   "trail": [
+    {
+     "step": "scan",
+     "t": 0,
+     "dur": 0.73,
+     "health_evidence_id": "M-01e777",
+     "graph_evidence_id": "T-5eb208",
+     "suspects": [
+      {
+       "service": "cart",
+       "anomalous_dependencies": [],
+       "deepest": true,
+       "health": {
+        "rps": 3.75,
+        "error_ratio": 0.029,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 14.4,
+        "baseline_p95_ms": 7.2,
+        "callers_error_ratio": 0.029,
+        "called_by": [
+         "checkout",
+         "frontend"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "POST /oteldemo.CartService/EmptyCart",
+        "worst_op_error_ratio": 0.47,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+        "worst_op_p95_ms": 98.9,
+        "baseline_worst_op_p95_ms": 7.2,
+        "cpu_percent": 2.0,
+        "baseline_cpu_percent": 1.0,
+        "memory_mb": 37.2,
+        "baseline_memory_mb": 27.6
+       }
+      }
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "cart",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.73,
+     "dur": 0.13,
+     "evidence_ids": [
+      "L-2fc1c2"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_error_traces",
+     "args": {
+      "service": "checkout"
+     },
+     "t": 0.73,
+     "dur": 0.13,
+     "evidence_ids": [
+      "T-a23e9e",
+      "T-e34fe1",
+      "T-22282e",
+      "T-ac48eb",
+      "T-d8be04"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_recent_changes",
+     "args": {},
+     "t": 0.73,
+     "dur": 0.13,
+     "evidence_ids": []
+    },
+    {
+     "step": "llm",
+     "t": 2.4,
+     "dur": 0,
+     "engine": "adk",
+     "tokens": 6117,
+     "model": "gemini-3.1-flash-lite",
+     "requested": [
+      "submit_diagnosis"
+     ]
+    }
+   ],
+   "topology_suspects": [
+    "cart"
+   ],
+   "verdict": "DIAGNOSIS",
+   "root_cause_service": "cart",
+   "fault_type": "crash_or_unreachable",
+   "ranked_candidates": [
+    "cart"
+   ],
+   "confidence": 1.0,
+   "summary": "The cart service is unable to connect to its Redis storage (evidenced by logs and error traces), leading to failures in EmptyCart operations, which propagates as errors in the checkout process.",
+   "claims": [
+    {
+     "is_root_cause_claim": true,
+     "evidence_ids": [
+      "L-2fc1c2"
+     ],
+     "quote": "Wasn't able to connect to redis",
+     "text": "The cart service is failing to connect to its Redis store, causing 47% error rate on the EmptyCart operation.",
+     "evidence": [
+      {
+       "id": "L-2fc1c2",
+       "kind": "log",
+       "ref": "opensearch:cart:zmBhK6IBqjqp",
+       "text": "Wasn't able to connect to redis",
+       "meta": {
+        "service": "cart",
+        "line": "zmBhK6IBqjqp043vMAlu",
+        "ts": "2026-11-30T07:35:18.285Z",
+        "level": "ERROR",
+        "trace_id": "52ca1c0917405195728a4f07bb811990",
+        "count_in_window": 13
+       }
+      }
+     ]
+    },
+    {
+     "evidence_ids": [
+      "T-a23e9e",
+      "T-e34fe1"
+     ],
+     "text": "Error traces confirm that checkout service is failing because it calls cart, which then fails to connect to Redis.",
+     "quote": "Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis",
+     "is_root_cause_claim": true,
+     "evidence": [
+      {
+       "id": "T-a23e9e",
+       "kind": "trace",
+       "ref": "trace:52ca1c0917405195",
+       "text": "trace 52ca1c0917405195728a4f07bb811990: failing server spans in call order: cart(POST /oteldemo.CartService/EmptyCart, 55.3ms); deepest failing service: cart; failing calls: checkout -> cart [oteldemo.CartService/EmptyCart]: Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis\n   at cart.cartstore.ValkeyCartStore.EnsureRedisConnected() in /usr/src/",
+       "meta": {
+        "trace_id": "52ca1c0917405195728a4f07bb811990",
+        "deepest": "cart"
+       }
+      },
+      {
+       "id": "T-e34fe1",
+       "kind": "trace",
+       "ref": "trace:fc89d8e4d37bae00",
+       "text": "trace fc89d8e4d37bae00ea935d5dd17dc2f6: failing server spans in call order: cart(POST /oteldemo.CartService/EmptyCart, 54.5ms); deepest failing service: cart; failing calls: checkout -> cart [oteldemo.CartService/EmptyCart]: Can't access cart storage. System.ApplicationException: Wasn't able to connect to redis\n   at cart.cartstore.ValkeyCartStore.EnsureRedisConnected() in /usr/src/",
+       "meta": {
+        "trace_id": "fc89d8e4d37bae00ea935d5dd17dc2f6",
+        "deepest": "cart"
+       }
+      }
+     ]
+    }
+   ],
+   "dropped_claims": [],
+   "evidence_precision": 1.0,
+   "rejected_hypotheses": [],
+   "suggested_action": {
+    "why": "Check if Redis is down or if there's a network connectivity issue between cart and Redis.",
+    "service": "cart",
+    "action": "collect_diagnostics",
+    "risk": "safe",
+    "description": "Read-only: snapshot logs, metrics and traces for the service",
+    "dry_run": "query Prometheus span metrics, OpenSearch logs and Jaeger for service=cart"
+   },
+   "evidence_items": 8,
+   "health": {
+    "ad": {
+     "rps": 0.68,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 6.4,
+     "baseline_p95_ms": 5.8,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.AdService/GetAds",
+     "worst_op_p95_ms": 7.0,
+     "baseline_worst_op_p95_ms": 5.9,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.2,
+     "memory_mb": 246.4,
+     "baseline_memory_mb": 246.2
+    },
+    "cart": {
+     "rps": 3.75,
+     "error_ratio": 0.029,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 14.4,
+     "baseline_p95_ms": 7.2,
+     "callers_error_ratio": 0.029,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_error_ratio": 0.47,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_p95_ms": 98.9,
+     "baseline_worst_op_p95_ms": 7.2,
+     "cpu_percent": 2.0,
+     "baseline_cpu_percent": 1.0,
+     "memory_mb": 37.2,
+     "baseline_memory_mb": 27.6
+    },
+    "checkout": {
+     "rps": 0.26,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 365.0,
+     "baseline_p95_ms": 191.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_p95_ms": 365.0,
+     "baseline_worst_op_p95_ms": 191.0,
+     "cpu_percent": 4.5,
+     "baseline_cpu_percent": 4.3,
+     "memory_mb": 12.3,
+     "baseline_memory_mb": 11.0
+    },
+    "currency": {
+     "rps": 2.56,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CurrencyService/Convert",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 0.8,
+     "memory_mb": 2.5,
+     "baseline_memory_mb": 2.5
+    },
+    "email": {
+     "rps": 0.26,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 23.0,
+     "baseline_p95_ms": 9.1,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /send_order_confirmation",
+     "worst_op_p95_ms": 23.0,
+     "baseline_worst_op_p95_ms": 9.1,
+     "cpu_percent": 2.1,
+     "baseline_cpu_percent": 2.2,
+     "memory_mb": 51.1,
+     "baseline_memory_mb": 50.3
+    },
+    "frontend": {
+     "rps": 27.78,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 48.7,
+     "baseline_p95_ms": 46.6,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /api/checkout",
+     "worst_op_p95_ms": 382.5,
+     "baseline_worst_op_p95_ms": 194.3,
+     "cpu_percent": 9.4,
+     "baseline_cpu_percent": 9.6,
+     "memory_mb": 113.0,
+     "baseline_memory_mb": 110.5
+    },
+    "frontend-proxy": {
+     "rps": 27.21,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 49.5,
+     "baseline_p95_ms": 47.2,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST",
+     "worst_op_p95_ms": 4383.0,
+     "baseline_worst_op_p95_ms": 4406.0,
+     "cpu_percent": 3.7,
+     "baseline_cpu_percent": 3.8,
+     "memory_mb": 23.4,
+     "baseline_memory_mb": 23.3
+    },
+    "image-provider": {
+     "rps": 7.0,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /status",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.4,
+     "baseline_memory_mb": 4.4
+    },
+    "payment": {
+     "rps": 0.25,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.7,
+     "baseline_p95_ms": 7.2,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_p95_ms": 7.7,
+     "baseline_worst_op_p95_ms": 7.2,
+     "cpu_percent": 15.3,
+     "baseline_cpu_percent": 15.4,
+     "memory_mb": 115.0,
+     "baseline_memory_mb": 85.8
+    },
+    "product-catalog": {
+     "rps": 11.76,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 43.1,
+     "baseline_p95_ms": 44.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend",
+      "recommendation"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_p95_ms": 44.4,
+     "baseline_worst_op_p95_ms": 45.0,
+     "cpu_percent": 4.5,
+     "baseline_cpu_percent": 4.6,
+     "memory_mb": 11.1,
+     "baseline_memory_mb": 10.8
+    },
+    "quote": {
+     "rps": 0.46,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 2.0,
+     "baseline_p95_ms": 2.1,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /getquote",
+     "worst_op_p95_ms": 2.0,
+     "baseline_worst_op_p95_ms": 2.1,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.1,
+     "memory_mb": 18.4,
+     "baseline_memory_mb": 18.2
+    },
+    "recommendation": {
+     "rps": 1.75,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 31.6,
+     "baseline_p95_ms": 38.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.RecommendationService/ListRecommendations",
+     "worst_op_p95_ms": 31.6,
+     "baseline_worst_op_p95_ms": 38.0,
+     "cpu_percent": 1.6,
+     "baseline_cpu_percent": 1.8,
+     "memory_mb": 193.9,
+     "baseline_memory_mb": 193.5
+    },
+    "shipping": {
+     "rps": 0.71,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 5.9,
+     "baseline_p95_ms": 9.2,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /get-quote",
+     "worst_op_p95_ms": 5.9,
+     "baseline_worst_op_p95_ms": 12.0,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.6,
+     "memory_mb": 4.0,
+     "baseline_memory_mb": 4.0
+    }
+   },
+   "edges": [
+    {
+     "caller": "cart",
+     "callee": "flagd",
+     "calls": 129
+    },
+    {
+     "caller": "checkout",
+     "callee": "cart",
+     "calls": 62
+    },
+    {
+     "caller": "checkout",
+     "callee": "currency",
+     "calls": 84
+    },
+    {
+     "caller": "checkout",
+     "callee": "email",
+     "calls": 31
+    },
+    {
+     "caller": "checkout",
+     "callee": "payment",
+     "calls": 31
+    },
+    {
+     "caller": "checkout",
+     "callee": "product-catalog",
+     "calls": 53
+    },
+    {
+     "caller": "checkout",
+     "callee": "shipping",
+     "calls": 62
+    },
+    {
+     "caller": "frontend",
+     "callee": "cart",
+     "calls": 127
+    },
+    {
+     "caller": "frontend",
+     "callee": "checkout",
+     "calls": 31
+    },
+    {
+     "caller": "frontend",
+     "callee": "currency",
+     "calls": 10
+    },
+    {
+     "caller": "frontend",
+     "callee": "product-catalog",
+     "calls": 145
+    },
+    {
+     "caller": "frontend",
+     "callee": "recommendation",
+     "calls": 8
+    },
+    {
+     "caller": "frontend-proxy",
+     "callee": "frontend",
+     "calls": 207
+    },
+    {
+     "caller": "frontend-web",
+     "callee": "frontend-proxy",
+     "calls": 14
+    },
+    {
+     "caller": "load-generator",
+     "callee": "frontend-proxy",
+     "calls": 155
+    },
+    {
+     "caller": "recommendation",
+     "callee": "product-catalog",
+     "calls": 8
+    },
+    {
+     "caller": "shipping",
+     "callee": "quote",
+     "calls": 31
+    }
+   ],
+   "suspects": [
+    {
+     "service": "cart",
+     "anomalous_dependencies": [],
+     "deepest": true,
+     "health": {
+      "rps": 3.75,
+      "error_ratio": 0.029,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 14.4,
+      "baseline_p95_ms": 7.2,
+      "callers_error_ratio": 0.029,
+      "called_by": [
+       "checkout",
+       "frontend"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "POST /oteldemo.CartService/EmptyCart",
+      "worst_op_error_ratio": 0.47,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+      "worst_op_p95_ms": 98.9,
+      "baseline_worst_op_p95_ms": 7.2,
+      "cpu_percent": 2.0,
+      "baseline_cpu_percent": 1.0,
+      "memory_mb": 37.2,
+      "baseline_memory_mb": 27.6
+     }
+    }
+   ],
+   "engine": "adk",
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": false,
+    "inconclusive": false,
+    "failed": false
+   }
+  }
+ },
+ "window": [
+  1796024006.5242364,
+  1796024126.5242364
+ ]
+}

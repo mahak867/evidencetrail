@@ -1,0 +1,1429 @@
+{
+ "scenario": {
+  "id": "O01",
+  "service": "payment",
+  "kind": "paymentFailure",
+  "alert": "checkout error rate above 5% for 1m (SLO burn)"
+ },
+ "truth": {
+  "service": "payment",
+  "fault_type": "code_error"
+ },
+ "injected_at": 1796023468.600725,
+ "methods": {
+  "B1_dashboard_rule": {
+   "method": "B1_dashboard_rule",
+   "root_cause_service": "payment",
+   "fault_type": null,
+   "ranked_candidates": [
+    "payment",
+    "checkout",
+    "cart"
+   ],
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 0.1,
+   "usage": {
+    "total_tokens": 0,
+    "calls": 0
+   },
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": null,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "B2_topology_only": {
+   "method": "B2_topology_only",
+   "root_cause_service": "payment",
+   "fault_type": null,
+   "ranked_candidates": [
+    "payment",
+    "checkout"
+   ],
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 0.3,
+   "usage": {
+    "total_tokens": 0,
+    "calls": 0
+   },
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": null,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "B0_single_prompt": {
+   "method": "B0_single_prompt",
+   "root_cause_service": "payment",
+   "fault_type": "code_error",
+   "ranked_candidates": [
+    "payment",
+    "checkout",
+    "frontend"
+   ],
+   "summary": "The checkout service is failing because the payment service is consistently returning an 'Invalid token' error for specific requests. This indicates a logic or validation error in the payment service when processing certain user contexts (loyalty_level=gold).",
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 3.8,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 18712,
+    "completion_tokens": 85,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 18797
+   },
+   "model": "gemini-3.1-flash-lite",
+   "prompt_chars": 34550,
+   "error": null,
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": true,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "EvidenceTrail": {
+   "alert": "checkout error rate above 5% for 1m (SLO burn)",
+   "model": "gemini-3.1-flash-lite",
+   "elapsed_s": 7.3,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 6546,
+    "completion_tokens": 196,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 6742
+   },
+   "trail": [
+    {
+     "step": "scan",
+     "t": 0,
+     "dur": 0.3,
+     "health_evidence_id": "M-3bd6a6",
+     "graph_evidence_id": "T-c5740f",
+     "suspects": [
+      {
+       "service": "payment",
+       "anomalous_dependencies": [],
+       "deepest": true,
+       "health": {
+        "rps": 0.16,
+        "error_ratio": 0.531,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 3.8,
+        "baseline_p95_ms": 3.9,
+        "callers_error_ratio": 0.53,
+        "called_by": [
+         "checkout"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.PaymentService/Charge",
+        "worst_op_error_ratio": 0.531,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.PaymentService/Charge",
+        "worst_op_p95_ms": 3.8,
+        "baseline_worst_op_p95_ms": 3.9,
+        "cpu_percent": 14.3,
+        "baseline_cpu_percent": 14.4,
+        "memory_mb": 101.6,
+        "baseline_memory_mb": 78.2
+       }
+      },
+      {
+       "service": "checkout",
+       "anomalous_dependencies": [
+        "payment"
+       ],
+       "deepest": false,
+       "health": {
+        "rps": 0.16,
+        "error_ratio": 0.53,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 315.1,
+        "baseline_p95_ms": 600.0,
+        "callers_error_ratio": 0.531,
+        "called_by": [
+         "frontend"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_error_ratio": 0.53,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_p95_ms": 315.1,
+        "baseline_worst_op_p95_ms": 600.0,
+        "cpu_percent": 4.3,
+        "baseline_cpu_percent": 4.7,
+        "memory_mb": 10.7,
+        "baseline_memory_mb": 10.6
+       }
+      }
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "payment",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.3,
+     "dur": 0.12,
+     "evidence_ids": [
+      "L-c324e3"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "checkout",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.3,
+     "dur": 0.12,
+     "evidence_ids": [
+      "L-148f25"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_error_traces",
+     "args": {
+      "service": "checkout"
+     },
+     "t": 0.3,
+     "dur": 0.12,
+     "evidence_ids": [
+      "T-8830cd",
+      "T-7c48c9",
+      "T-bb494d",
+      "T-2e5b73",
+      "T-d9414b"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_recent_changes",
+     "args": {},
+     "t": 0.3,
+     "dur": 0.12,
+     "evidence_ids": []
+    },
+    {
+     "step": "llm",
+     "t": 0.43,
+     "dur": 6.9,
+     "tokens": 6742,
+     "model": "gemini-3.1-flash-lite",
+     "requested": [
+      "submit_diagnosis"
+     ]
+    }
+   ],
+   "topology_suspects": [
+    "payment",
+    "checkout"
+   ],
+   "verdict": "DIAGNOSIS",
+   "root_cause_service": "payment",
+   "fault_type": "code_error",
+   "ranked_candidates": [
+    "payment",
+    "checkout"
+   ],
+   "confidence": 1.0,
+   "summary": "The payment service is failing to process charges for users with 'loyalty_level=gold' due to an 'Invalid token' error. This is causing checkout failures as the checkout service depends on the payment service.",
+   "claims": [
+    {
+     "text": "The payment service is rejecting requests with an 'Invalid token' error for users with 'loyalty_level=gold'.",
+     "quote": "Payment request failed. Invalid token. demo.user_context.loyalty_level=gold",
+     "evidence_ids": [
+      "L-c324e3",
+      "L-148f25",
+      "T-8830cd"
+     ],
+     "is_root_cause_claim": true,
+     "evidence": [
+      {
+       "id": "L-c324e3",
+       "kind": "log",
+       "ref": "opensearch:payment:hF9YK6IBqjqp",
+       "text": "Payment request failed. Invalid token. demo.user_context.loyalty_level=gold",
+       "meta": {
+        "service": "payment",
+        "line": "hF9YK6IBqjqp043v6Ds1",
+        "ts": "2026-11-30T07:26:15.425Z",
+        "level": "WARN",
+        "trace_id": "c3114091b4f51b70aa648db10de2a124",
+        "count_in_window": 10
+       }
+      },
+      {
+       "id": "L-148f25",
+       "kind": "log",
+       "ref": "opensearch:checkout:gF9YK6IBqjqp",
+       "text": "failed to charge card: could not charge the card: rpc error: code = Unknown desc = Payment request failed. Invalid token. demo.user_context.loyalty_level=gold",
+       "meta": {
+        "service": "checkout",
+        "line": "gF9YK6IBqjqp043v5jug",
+        "ts": "2026-11-30T07:26:15.427Z",
+        "level": "ERROR",
+        "trace_id": "c3114091b4f51b70aa648db10de2a124",
+        "count_in_window": 10
+       }
+      },
+      {
+       "id": "T-8830cd",
+       "kind": "trace",
+       "ref": "trace:c3114091b4f51b70",
+       "text": "trace c3114091b4f51b70aa648db10de2a124: failing server spans in call order: checkout(oteldemo.CheckoutService/PlaceOrder, 37.6ms) -> payment(oteldemo.PaymentService/Charge, 2.0ms); deepest failing service: payment; failing calls: checkout -> payment [oteldemo.PaymentService/Charge]: Payment request failed. Invalid token. demo.user_context.loyalty_level=gold; frontend -> checkout [oteldemo.CheckoutService/PlaceOrder]; frontend-proxy -> router frontend egress [router frontend egress]; load-generator -> POST [POST]",
+       "meta": {
+        "trace_id": "c3114091b4f51b70aa648db10de2a124",
+        "deepest": "payment"
+       }
+      }
+     ]
+    }
+   ],
+   "dropped_claims": [],
+   "evidence_precision": 1.0,
+   "rejected_hypotheses": [],
+   "suggested_action": null,
+   "evidence_items": 9,
+   "health": {
+    "ad": {
+     "rps": 0.85,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.9,
+     "baseline_p95_ms": 23.3,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.AdService/GetAds",
+     "worst_op_p95_ms": 11.0,
+     "baseline_worst_op_p95_ms": 26.7,
+     "cpu_percent": 1.6,
+     "baseline_cpu_percent": 1.7,
+     "memory_mb": 243.5,
+     "baseline_memory_mb": 241.0
+    },
+    "cart": {
+     "rps": 3.38,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 9.4,
+     "baseline_p95_ms": 7.2,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_p95_ms": 42.0,
+     "baseline_worst_op_p95_ms": 28.0,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 1.1,
+     "memory_mb": 28.1,
+     "baseline_memory_mb": 27.3
+    },
+    "checkout": {
+     "rps": 0.16,
+     "error_ratio": 0.53,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 315.1,
+     "baseline_p95_ms": 600.0,
+     "callers_error_ratio": 0.531,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_error_ratio": 0.53,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_p95_ms": 315.1,
+     "baseline_worst_op_p95_ms": 600.0,
+     "cpu_percent": 4.3,
+     "baseline_cpu_percent": 4.7,
+     "memory_mb": 10.7,
+     "baseline_memory_mb": 10.6
+    },
+    "currency": {
+     "rps": 2.26,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CurrencyService/Convert",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 0.9,
+     "memory_mb": 3.8,
+     "baseline_memory_mb": 2.5
+    },
+    "email": {
+     "rps": 0.08,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 34.0,
+     "baseline_p95_ms": 43.3,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /send_order_confirmation",
+     "worst_op_p95_ms": 34.0,
+     "baseline_worst_op_p95_ms": 43.3,
+     "cpu_percent": 2.2,
+     "baseline_cpu_percent": 2.4,
+     "memory_mb": 54.2,
+     "baseline_memory_mb": 49.9
+    },
+    "frontend": {
+     "rps": 28.09,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 48.2,
+     "baseline_p95_ms": 49.2,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /api/products/index",
+     "worst_op_p95_ms": 49.1,
+     "baseline_worst_op_p95_ms": 47.0,
+     "cpu_percent": 9.6,
+     "baseline_cpu_percent": 10.5,
+     "memory_mb": 105.7,
+     "baseline_memory_mb": 99.5
+    },
+    "frontend-proxy": {
+     "rps": 27.64,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 48.7,
+     "baseline_p95_ms": 49.4,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST",
+     "worst_op_p95_ms": 4442.5,
+     "baseline_worst_op_p95_ms": 4335.7,
+     "cpu_percent": 3.9,
+     "baseline_cpu_percent": 4.1,
+     "memory_mb": 22.8,
+     "baseline_memory_mb": 22.8
+    },
+    "image-provider": {
+     "rps": 7.35,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /status",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.8,
+     "memory_mb": 4.4,
+     "baseline_memory_mb": 4.3
+    },
+    "payment": {
+     "rps": 0.16,
+     "error_ratio": 0.531,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 3.8,
+     "baseline_p95_ms": 3.9,
+     "callers_error_ratio": 0.53,
+     "called_by": [
+      "checkout"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_error_ratio": 0.531,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_p95_ms": 3.8,
+     "baseline_worst_op_p95_ms": 3.9,
+     "cpu_percent": 14.3,
+     "baseline_cpu_percent": 14.4,
+     "memory_mb": 101.6,
+     "baseline_memory_mb": 78.2
+    },
+    "product-catalog": {
+     "rps": 10.66,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 44.9,
+     "baseline_p95_ms": 46.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend",
+      "recommendation"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_p95_ms": 45.9,
+     "baseline_worst_op_p95_ms": 47.8,
+     "cpu_percent": 4.3,
+     "baseline_cpu_percent": 4.5,
+     "memory_mb": 10.8,
+     "baseline_memory_mb": 10.8
+    },
+    "quote": {
+     "rps": 0.4,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 3.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /getquote",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 3.9,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.1,
+     "memory_mb": 17.6,
+     "baseline_memory_mb": 17.4
+    },
+    "recommendation": {
+     "rps": 1.61,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 41.3,
+     "baseline_p95_ms": 43.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.RecommendationService/ListRecommendations",
+     "worst_op_p95_ms": 41.3,
+     "baseline_worst_op_p95_ms": 43.0,
+     "cpu_percent": 2.0,
+     "baseline_cpu_percent": 2.2,
+     "memory_mb": 184.7,
+     "baseline_memory_mb": 183.6
+    },
+    "shipping": {
+     "rps": 0.49,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 8.3,
+     "baseline_p95_ms": 29.3,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /get-quote",
+     "worst_op_p95_ms": 8.6,
+     "baseline_worst_op_p95_ms": 36.0,
+     "cpu_percent": 0.6,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.6,
+     "baseline_memory_mb": 3.9
+    }
+   },
+   "edges": [
+    {
+     "caller": "cart",
+     "callee": "flagd",
+     "calls": 70
+    },
+    {
+     "caller": "checkout",
+     "callee": "cart",
+     "calls": 26
+    },
+    {
+     "caller": "checkout",
+     "callee": "currency",
+     "calls": 50
+    },
+    {
+     "caller": "checkout",
+     "callee": "email",
+     "calls": 8
+    },
+    {
+     "caller": "checkout",
+     "callee": "payment",
+     "calls": 18
+    },
+    {
+     "caller": "checkout",
+     "callee": "product-catalog",
+     "calls": 32
+    },
+    {
+     "caller": "checkout",
+     "callee": "shipping",
+     "calls": 26
+    },
+    {
+     "caller": "frontend",
+     "callee": "ad",
+     "calls": 6
+    },
+    {
+     "caller": "frontend",
+     "callee": "cart",
+     "calls": 83
+    },
+    {
+     "caller": "frontend",
+     "callee": "checkout",
+     "calls": 18
+    },
+    {
+     "caller": "frontend",
+     "callee": "currency",
+     "calls": 3
+    },
+    {
+     "caller": "frontend",
+     "callee": "product-catalog",
+     "calls": 92
+    },
+    {
+     "caller": "frontend",
+     "callee": "recommendation",
+     "calls": 8
+    },
+    {
+     "caller": "frontend",
+     "callee": "shipping",
+     "calls": 2
+    },
+    {
+     "caller": "frontend-proxy",
+     "callee": "frontend",
+     "calls": 152
+    },
+    {
+     "caller": "frontend-web",
+     "callee": "frontend-proxy",
+     "calls": 23
+    },
+    {
+     "caller": "load-generator",
+     "callee": "frontend-proxy",
+     "calls": 103
+    },
+    {
+     "caller": "payment",
+     "callee": "flagd",
+     "calls": 1
+    },
+    {
+     "caller": "recommendation",
+     "callee": "product-catalog",
+     "calls": 8
+    },
+    {
+     "caller": "shipping",
+     "callee": "quote",
+     "calls": 20
+    }
+   ],
+   "suspects": [
+    {
+     "service": "payment",
+     "anomalous_dependencies": [],
+     "deepest": true,
+     "health": {
+      "rps": 0.16,
+      "error_ratio": 0.531,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 3.8,
+      "baseline_p95_ms": 3.9,
+      "callers_error_ratio": 0.53,
+      "called_by": [
+       "checkout"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.PaymentService/Charge",
+      "worst_op_error_ratio": 0.531,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.PaymentService/Charge",
+      "worst_op_p95_ms": 3.8,
+      "baseline_worst_op_p95_ms": 3.9,
+      "cpu_percent": 14.3,
+      "baseline_cpu_percent": 14.4,
+      "memory_mb": 101.6,
+      "baseline_memory_mb": 78.2
+     }
+    },
+    {
+     "service": "checkout",
+     "anomalous_dependencies": [
+      "payment"
+     ],
+     "deepest": false,
+     "health": {
+      "rps": 0.16,
+      "error_ratio": 0.53,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 315.1,
+      "baseline_p95_ms": 600.0,
+      "callers_error_ratio": 0.531,
+      "called_by": [
+       "frontend"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_error_ratio": 0.53,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_p95_ms": 315.1,
+      "baseline_worst_op_p95_ms": 600.0,
+      "cpu_percent": 4.3,
+      "baseline_cpu_percent": 4.7,
+      "memory_mb": 10.7,
+      "baseline_memory_mb": 10.6
+     }
+    }
+   ],
+   "engine": "native",
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": true,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "EvidenceTrail_ADK": {
+   "alert": "checkout error rate above 5% for 1m (SLO burn)",
+   "model": "gemini-3.1-flash-lite",
+   "elapsed_s": 32.0,
+   "usage": {
+    "calls": 2,
+    "prompt_tokens": 13073,
+    "completion_tokens": 279,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 13352
+   },
+   "trail": [
+    {
+     "step": "scan",
+     "t": 0,
+     "dur": 0.23,
+     "health_evidence_id": "M-3bd6a6",
+     "graph_evidence_id": "T-c5740f",
+     "suspects": [
+      {
+       "service": "payment",
+       "anomalous_dependencies": [],
+       "deepest": true,
+       "health": {
+        "rps": 0.16,
+        "error_ratio": 0.531,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 3.8,
+        "baseline_p95_ms": 3.9,
+        "callers_error_ratio": 0.53,
+        "called_by": [
+         "checkout"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.PaymentService/Charge",
+        "worst_op_error_ratio": 0.531,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.PaymentService/Charge",
+        "worst_op_p95_ms": 3.8,
+        "baseline_worst_op_p95_ms": 3.9,
+        "cpu_percent": 14.3,
+        "baseline_cpu_percent": 14.4,
+        "memory_mb": 101.6,
+        "baseline_memory_mb": 78.2
+       }
+      },
+      {
+       "service": "checkout",
+       "anomalous_dependencies": [
+        "payment"
+       ],
+       "deepest": false,
+       "health": {
+        "rps": 0.16,
+        "error_ratio": 0.53,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 315.1,
+        "baseline_p95_ms": 600.0,
+        "callers_error_ratio": 0.531,
+        "called_by": [
+         "frontend"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_error_ratio": 0.53,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_p95_ms": 315.1,
+        "baseline_worst_op_p95_ms": 600.0,
+        "cpu_percent": 4.3,
+        "baseline_cpu_percent": 4.7,
+        "memory_mb": 10.7,
+        "baseline_memory_mb": 10.6
+       }
+      }
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "payment",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.23,
+     "dur": 0.09,
+     "evidence_ids": [
+      "L-c324e3"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "checkout",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.23,
+     "dur": 0.09,
+     "evidence_ids": [
+      "L-148f25"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_error_traces",
+     "args": {
+      "service": "checkout"
+     },
+     "t": 0.23,
+     "dur": 0.09,
+     "evidence_ids": [
+      "T-8830cd",
+      "T-7c48c9",
+      "T-bb494d",
+      "T-2e5b73",
+      "T-d9414b"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_recent_changes",
+     "args": {},
+     "t": 0.23,
+     "dur": 0.09,
+     "evidence_ids": []
+    },
+    {
+     "step": "llm",
+     "t": 30.62,
+     "dur": 0,
+     "engine": "adk",
+     "tokens": 6525,
+     "model": "gemini-3.1-flash-lite",
+     "requested": [
+      "get_recent_changes"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_recent_changes",
+     "args": {},
+     "evidence_ids": [],
+     "engine": "adk",
+     "t": 30.63,
+     "dur": 0.0
+    },
+    {
+     "step": "llm",
+     "t": 32.01,
+     "dur": 0,
+     "engine": "adk",
+     "tokens": 6827,
+     "model": "gemini-3.1-flash-lite",
+     "requested": [
+      "submit_diagnosis"
+     ]
+    }
+   ],
+   "topology_suspects": [
+    "payment",
+    "checkout"
+   ],
+   "verdict": "DIAGNOSIS",
+   "root_cause_service": "payment",
+   "fault_type": "code_error",
+   "ranked_candidates": [
+    "payment",
+    "checkout"
+   ],
+   "confidence": 1.0,
+   "summary": "The payment service is consistently returning an \"Invalid token\" error for requests, causing checkout operations to fail. As there were no recent deployments, this is identified as a code error or an external dependency issue triggered by specific request tokens.",
+   "claims": [
+    {
+     "is_root_cause_claim": true,
+     "text": "The Payment service is rejecting requests due to an invalid token error, which causes the Checkout service to fail.",
+     "quote": "failed to charge card: could not charge the card: rpc error: code = Unknown desc = Payment request failed. Invalid token. demo.user_context.loyalty_level=gold",
+     "evidence_ids": [
+      "L-148f25"
+     ],
+     "evidence": [
+      {
+       "id": "L-148f25",
+       "kind": "log",
+       "ref": "opensearch:checkout:gF9YK6IBqjqp",
+       "text": "failed to charge card: could not charge the card: rpc error: code = Unknown desc = Payment request failed. Invalid token. demo.user_context.loyalty_level=gold",
+       "meta": {
+        "service": "checkout",
+        "line": "gF9YK6IBqjqp043v5jug",
+        "ts": "2026-11-30T07:26:15.427Z",
+        "level": "ERROR",
+        "trace_id": "c3114091b4f51b70aa648db10de2a124",
+        "count_in_window": 10
+       }
+      }
+     ]
+    },
+    {
+     "evidence_ids": [
+      "T-8830cd"
+     ],
+     "quote": "deepest failing service: payment; failing calls: checkout -> payment [oteldemo.PaymentService/Charge]: Payment request failed. Invalid token.",
+     "text": "The error propagates from Payment to Checkout.",
+     "is_root_cause_claim": false,
+     "evidence": [
+      {
+       "id": "T-8830cd",
+       "kind": "trace",
+       "ref": "trace:c3114091b4f51b70",
+       "text": "trace c3114091b4f51b70aa648db10de2a124: failing server spans in call order: checkout(oteldemo.CheckoutService/PlaceOrder, 37.6ms) -> payment(oteldemo.PaymentService/Charge, 2.0ms); deepest failing service: payment; failing calls: checkout -> payment [oteldemo.PaymentService/Charge]: Payment request failed. Invalid token. demo.user_context.loyalty_level=gold; frontend -> checkout [oteldemo.CheckoutService/PlaceOrder]; frontend-proxy -> router frontend egress [router frontend egress]; load-generator -> POST [POST]",
+       "meta": {
+        "trace_id": "c3114091b4f51b70aa648db10de2a124",
+        "deepest": "payment"
+       }
+      }
+     ]
+    }
+   ],
+   "dropped_claims": [],
+   "evidence_precision": 1.0,
+   "rejected_hypotheses": [],
+   "suggested_action": null,
+   "evidence_items": 9,
+   "health": {
+    "ad": {
+     "rps": 0.85,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.9,
+     "baseline_p95_ms": 23.3,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.AdService/GetAds",
+     "worst_op_p95_ms": 11.0,
+     "baseline_worst_op_p95_ms": 26.7,
+     "cpu_percent": 1.6,
+     "baseline_cpu_percent": 1.7,
+     "memory_mb": 243.5,
+     "baseline_memory_mb": 241.0
+    },
+    "cart": {
+     "rps": 3.38,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 9.4,
+     "baseline_p95_ms": 7.2,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_p95_ms": 42.0,
+     "baseline_worst_op_p95_ms": 28.0,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 1.1,
+     "memory_mb": 28.1,
+     "baseline_memory_mb": 27.3
+    },
+    "checkout": {
+     "rps": 0.16,
+     "error_ratio": 0.53,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 315.1,
+     "baseline_p95_ms": 600.0,
+     "callers_error_ratio": 0.531,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_error_ratio": 0.53,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_p95_ms": 315.1,
+     "baseline_worst_op_p95_ms": 600.0,
+     "cpu_percent": 4.3,
+     "baseline_cpu_percent": 4.7,
+     "memory_mb": 10.7,
+     "baseline_memory_mb": 10.6
+    },
+    "currency": {
+     "rps": 2.26,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CurrencyService/Convert",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 0.9,
+     "memory_mb": 3.8,
+     "baseline_memory_mb": 2.5
+    },
+    "email": {
+     "rps": 0.08,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 34.0,
+     "baseline_p95_ms": 43.3,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /send_order_confirmation",
+     "worst_op_p95_ms": 34.0,
+     "baseline_worst_op_p95_ms": 43.3,
+     "cpu_percent": 2.2,
+     "baseline_cpu_percent": 2.4,
+     "memory_mb": 54.2,
+     "baseline_memory_mb": 49.9
+    },
+    "frontend": {
+     "rps": 28.09,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 48.2,
+     "baseline_p95_ms": 49.2,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /api/products/index",
+     "worst_op_p95_ms": 49.1,
+     "baseline_worst_op_p95_ms": 47.0,
+     "cpu_percent": 9.6,
+     "baseline_cpu_percent": 10.5,
+     "memory_mb": 105.7,
+     "baseline_memory_mb": 99.5
+    },
+    "frontend-proxy": {
+     "rps": 27.64,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 48.7,
+     "baseline_p95_ms": 49.4,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST",
+     "worst_op_p95_ms": 4442.5,
+     "baseline_worst_op_p95_ms": 4335.7,
+     "cpu_percent": 3.9,
+     "baseline_cpu_percent": 4.1,
+     "memory_mb": 22.8,
+     "baseline_memory_mb": 22.8
+    },
+    "image-provider": {
+     "rps": 7.35,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /status",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.8,
+     "memory_mb": 4.4,
+     "baseline_memory_mb": 4.3
+    },
+    "payment": {
+     "rps": 0.16,
+     "error_ratio": 0.531,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 3.8,
+     "baseline_p95_ms": 3.9,
+     "callers_error_ratio": 0.53,
+     "called_by": [
+      "checkout"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_error_ratio": 0.531,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_p95_ms": 3.8,
+     "baseline_worst_op_p95_ms": 3.9,
+     "cpu_percent": 14.3,
+     "baseline_cpu_percent": 14.4,
+     "memory_mb": 101.6,
+     "baseline_memory_mb": 78.2
+    },
+    "product-catalog": {
+     "rps": 10.66,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 44.9,
+     "baseline_p95_ms": 46.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend",
+      "recommendation"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_p95_ms": 45.9,
+     "baseline_worst_op_p95_ms": 47.8,
+     "cpu_percent": 4.3,
+     "baseline_cpu_percent": 4.5,
+     "memory_mb": 10.8,
+     "baseline_memory_mb": 10.8
+    },
+    "quote": {
+     "rps": 0.4,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 3.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /getquote",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 3.9,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.1,
+     "memory_mb": 17.6,
+     "baseline_memory_mb": 17.4
+    },
+    "recommendation": {
+     "rps": 1.61,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 41.3,
+     "baseline_p95_ms": 43.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.RecommendationService/ListRecommendations",
+     "worst_op_p95_ms": 41.3,
+     "baseline_worst_op_p95_ms": 43.0,
+     "cpu_percent": 2.0,
+     "baseline_cpu_percent": 2.2,
+     "memory_mb": 184.7,
+     "baseline_memory_mb": 183.6
+    },
+    "shipping": {
+     "rps": 0.49,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 8.3,
+     "baseline_p95_ms": 29.3,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /get-quote",
+     "worst_op_p95_ms": 8.6,
+     "baseline_worst_op_p95_ms": 36.0,
+     "cpu_percent": 0.6,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.6,
+     "baseline_memory_mb": 3.9
+    }
+   },
+   "edges": [
+    {
+     "caller": "cart",
+     "callee": "flagd",
+     "calls": 70
+    },
+    {
+     "caller": "checkout",
+     "callee": "cart",
+     "calls": 26
+    },
+    {
+     "caller": "checkout",
+     "callee": "currency",
+     "calls": 50
+    },
+    {
+     "caller": "checkout",
+     "callee": "email",
+     "calls": 8
+    },
+    {
+     "caller": "checkout",
+     "callee": "payment",
+     "calls": 18
+    },
+    {
+     "caller": "checkout",
+     "callee": "product-catalog",
+     "calls": 32
+    },
+    {
+     "caller": "checkout",
+     "callee": "shipping",
+     "calls": 26
+    },
+    {
+     "caller": "frontend",
+     "callee": "ad",
+     "calls": 6
+    },
+    {
+     "caller": "frontend",
+     "callee": "cart",
+     "calls": 83
+    },
+    {
+     "caller": "frontend",
+     "callee": "checkout",
+     "calls": 18
+    },
+    {
+     "caller": "frontend",
+     "callee": "currency",
+     "calls": 3
+    },
+    {
+     "caller": "frontend",
+     "callee": "product-catalog",
+     "calls": 92
+    },
+    {
+     "caller": "frontend",
+     "callee": "recommendation",
+     "calls": 8
+    },
+    {
+     "caller": "frontend",
+     "callee": "shipping",
+     "calls": 2
+    },
+    {
+     "caller": "frontend-proxy",
+     "callee": "frontend",
+     "calls": 152
+    },
+    {
+     "caller": "frontend-web",
+     "callee": "frontend-proxy",
+     "calls": 23
+    },
+    {
+     "caller": "load-generator",
+     "callee": "frontend-proxy",
+     "calls": 103
+    },
+    {
+     "caller": "payment",
+     "callee": "flagd",
+     "calls": 1
+    },
+    {
+     "caller": "recommendation",
+     "callee": "product-catalog",
+     "calls": 8
+    },
+    {
+     "caller": "shipping",
+     "callee": "quote",
+     "calls": 20
+    }
+   ],
+   "suspects": [
+    {
+     "service": "payment",
+     "anomalous_dependencies": [],
+     "deepest": true,
+     "health": {
+      "rps": 0.16,
+      "error_ratio": 0.531,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 3.8,
+      "baseline_p95_ms": 3.9,
+      "callers_error_ratio": 0.53,
+      "called_by": [
+       "checkout"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.PaymentService/Charge",
+      "worst_op_error_ratio": 0.531,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.PaymentService/Charge",
+      "worst_op_p95_ms": 3.8,
+      "baseline_worst_op_p95_ms": 3.9,
+      "cpu_percent": 14.3,
+      "baseline_cpu_percent": 14.4,
+      "memory_mb": 101.6,
+      "baseline_memory_mb": 78.2
+     }
+    },
+    {
+     "service": "checkout",
+     "anomalous_dependencies": [
+      "payment"
+     ],
+     "deepest": false,
+     "health": {
+      "rps": 0.16,
+      "error_ratio": 0.53,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 315.1,
+      "baseline_p95_ms": 600.0,
+      "callers_error_ratio": 0.531,
+      "called_by": [
+       "frontend"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_error_ratio": 0.53,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_p95_ms": 315.1,
+      "baseline_worst_op_p95_ms": 600.0,
+      "cpu_percent": 4.3,
+      "baseline_cpu_percent": 4.7,
+      "memory_mb": 10.7,
+      "baseline_memory_mb": 10.6
+     }
+    }
+   ],
+   "engine": "adk",
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": true,
+    "inconclusive": false,
+    "failed": false
+   }
+  }
+ },
+ "window": [
+  1796023468.6008887,
+  1796023588.6008887
+ ]
+}

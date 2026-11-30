@@ -1,0 +1,1489 @@
+{
+ "scenario": {
+  "id": "O04",
+  "service": "product-catalog",
+  "kind": "productCatalogFailure",
+  "alert": "frontend 5xx ratio above 2% for 1m"
+ },
+ "truth": {
+  "service": "product-catalog",
+  "fault_type": "code_error"
+ },
+ "injected_at": 1796024256.5307486,
+ "methods": {
+  "B1_dashboard_rule": {
+   "method": "B1_dashboard_rule",
+   "root_cause_service": "checkout",
+   "fault_type": null,
+   "ranked_candidates": [
+    "checkout",
+    "product-catalog",
+    "frontend"
+   ],
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 0.1,
+   "usage": {
+    "total_tokens": 0,
+    "calls": 0
+   },
+   "score": {
+    "top1": false,
+    "top3": true,
+    "type_ok": null,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "B2_topology_only": {
+   "method": "B2_topology_only",
+   "root_cause_service": "product-catalog",
+   "fault_type": null,
+   "ranked_candidates": [
+    "product-catalog",
+    "checkout",
+    "frontend"
+   ],
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 0.8,
+   "usage": {
+    "total_tokens": 0,
+    "calls": 0
+   },
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": null,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "B0_single_prompt": {
+   "method": "B0_single_prompt",
+   "root_cause_service": "product-catalog",
+   "fault_type": "resource_exhaustion",
+   "ranked_candidates": [
+    "product-catalog",
+    "frontend",
+    "checkout"
+   ],
+   "summary": "The product-catalog service experienced an I/O error ('could not read block in file') indicating underlying storage or disk failure, which caused the frontend to return 500 errors when attempting to fetch product data.",
+   "verdict": "DIAGNOSIS",
+   "elapsed_s": 1.7,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 18952,
+    "completion_tokens": 88,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 19040
+   },
+   "model": "gemini-3.1-flash-lite",
+   "prompt_chars": 34238,
+   "error": null,
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": false,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "EvidenceTrail": {
+   "alert": "frontend 5xx ratio above 2% for 1m",
+   "model": "gemini-3.1-flash-lite",
+   "elapsed_s": 1.5,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 7096,
+    "completion_tokens": 200,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 7296
+   },
+   "trail": [
+    {
+     "step": "scan",
+     "t": 0,
+     "dur": 0.26,
+     "health_evidence_id": "M-6d4639",
+     "graph_evidence_id": "T-4c0324",
+     "suspects": [
+      {
+       "service": "product-catalog",
+       "anomalous_dependencies": [],
+       "deepest": true,
+       "health": {
+        "rps": 11.15,
+        "error_ratio": 0.069,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 42.9,
+        "baseline_p95_ms": 42.4,
+        "callers_error_ratio": 0.069,
+        "called_by": [
+         "checkout",
+         "frontend",
+         "recommendation"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.ProductCatalogService/GetProduct",
+        "worst_op_error_ratio": 0.085,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+        "worst_op_p95_ms": 44.4,
+        "baseline_worst_op_p95_ms": 43.8,
+        "cpu_percent": 4.3,
+        "baseline_cpu_percent": 4.7,
+        "memory_mb": 11.6,
+        "baseline_memory_mb": 10.7
+       }
+      },
+      {
+       "service": "checkout",
+       "anomalous_dependencies": [
+        "product-catalog"
+       ],
+       "deepest": false,
+       "health": {
+        "rps": 0.13,
+        "error_ratio": 0.286,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 260.0,
+        "baseline_p95_ms": 186.0,
+        "callers_error_ratio": 0.286,
+        "called_by": [
+         "frontend"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_error_ratio": 0.286,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_p95_ms": 260.0,
+        "baseline_worst_op_p95_ms": 186.0,
+        "cpu_percent": 4.4,
+        "baseline_cpu_percent": 5.1,
+        "memory_mb": 11.1,
+        "baseline_memory_mb": 13.1
+       }
+      },
+      {
+       "service": "frontend",
+       "anomalous_dependencies": [
+        "checkout",
+        "product-catalog"
+       ],
+       "deepest": false,
+       "health": {
+        "rps": 25.35,
+        "error_ratio": 0.061,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 46.6,
+        "baseline_p95_ms": 47.9,
+        "callers_error_ratio": null,
+        "called_by": [],
+        "up": 1.0,
+        "worst_error_operation": "GET /api/recommendations",
+        "worst_op_error_ratio": 0.374,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "POST /api/checkout",
+        "worst_op_p95_ms": 260.0,
+        "baseline_worst_op_p95_ms": 190.0,
+        "cpu_percent": 9.1,
+        "baseline_cpu_percent": 9.4,
+        "memory_mb": 114.9,
+        "baseline_memory_mb": 112.8
+       }
+      }
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "product-catalog",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.26,
+     "dur": 0.13,
+     "evidence_ids": [
+      "L-6b059c"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "checkout",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.26,
+     "dur": 0.13,
+     "evidence_ids": [
+      "L-7c7f05"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "frontend",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.26,
+     "dur": 0.13,
+     "evidence_ids": [
+      "L-11c670",
+      "L-ffea5c"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_error_traces",
+     "args": {
+      "service": "frontend"
+     },
+     "t": 0.26,
+     "dur": 0.13,
+     "evidence_ids": [
+      "T-ad8814",
+      "T-bf116d",
+      "T-b9f85f",
+      "T-42a126",
+      "T-3fea7d"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_recent_changes",
+     "args": {},
+     "t": 0.26,
+     "dur": 0.13,
+     "evidence_ids": []
+    },
+    {
+     "step": "llm",
+     "t": 0.4,
+     "dur": 1.07,
+     "tokens": 7296,
+     "model": "gemini-3.1-flash-lite",
+     "requested": [
+      "submit_diagnosis"
+     ]
+    }
+   ],
+   "topology_suspects": [
+    "product-catalog",
+    "checkout",
+    "frontend"
+   ],
+   "verdict": "DIAGNOSIS",
+   "root_cause_service": "product-catalog",
+   "fault_type": "code_error",
+   "ranked_candidates": [
+    "product-catalog",
+    "checkout",
+    "frontend"
+   ],
+   "confidence": 1.0,
+   "summary": "The product-catalog service is experiencing persistent I/O errors when attempting to read from its database, as indicated by logs. This is causing failures in the frontend and checkout services that depend on it.",
+   "claims": [
+    {
+     "quote": "failed to query product: pq: could not read block in file \\\"base/16384/24576\\\": Input/output error",
+     "text": "The product-catalog service is failing due to an I/O error when accessing its database, which is causing downstream errors in the frontend and checkout services.",
+     "is_root_cause_claim": true,
+     "evidence_ids": [
+      "L-6b059c"
+     ],
+     "evidence": [
+      {
+       "id": "L-6b059c",
+       "kind": "log",
+       "ref": "opensearch:product-catalog:h2BlK6IBqjqp",
+       "text": "failed to query product: pq: could not read block in file \"base/16384/24576\": Input/output error",
+       "meta": {
+        "service": "product-catalog",
+        "line": "h2BlK6IBqjqp043vG29l",
+        "ts": "2026-11-30T07:39:35.626Z",
+        "level": "ERROR",
+        "trace_id": "841aa46adbc80bc2734a328aa8ff5d65",
+        "count_in_window": 95
+       }
+      }
+     ]
+    }
+   ],
+   "dropped_claims": [],
+   "evidence_precision": 1.0,
+   "rejected_hypotheses": [],
+   "suggested_action": null,
+   "evidence_items": 11,
+   "health": {
+    "ad": {
+     "rps": 0.77,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 8.0,
+     "baseline_p95_ms": 22.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.AdService/GetAds",
+     "worst_op_p95_ms": 8.3,
+     "baseline_worst_op_p95_ms": 13.0,
+     "cpu_percent": 1.3,
+     "baseline_cpu_percent": 1.3,
+     "memory_mb": 248.9,
+     "baseline_memory_mb": 247.0
+    },
+    "cart": {
+     "rps": 2.96,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.9,
+     "baseline_p95_ms": 6.8,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_p95_ms": 30.0,
+     "baseline_worst_op_p95_ms": 3.9,
+     "cpu_percent": 1.1,
+     "baseline_cpu_percent": 1.4,
+     "memory_mb": 31.2,
+     "baseline_memory_mb": 30.3
+    },
+    "checkout": {
+     "rps": 0.13,
+     "error_ratio": 0.286,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 260.0,
+     "baseline_p95_ms": 186.0,
+     "callers_error_ratio": 0.286,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_error_ratio": 0.286,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_p95_ms": 260.0,
+     "baseline_worst_op_p95_ms": 186.0,
+     "cpu_percent": 4.4,
+     "baseline_cpu_percent": 5.1,
+     "memory_mb": 11.1,
+     "baseline_memory_mb": 13.1
+    },
+    "currency": {
+     "rps": 2.3,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CurrencyService/Convert",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 0.9,
+     "memory_mb": 2.5,
+     "baseline_memory_mb": 2.5
+    },
+    "email": {
+     "rps": 0.1,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 30.0,
+     "baseline_p95_ms": 37.0,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /send_order_confirmation",
+     "worst_op_p95_ms": 30.0,
+     "baseline_worst_op_p95_ms": 37.0,
+     "cpu_percent": 2.1,
+     "baseline_cpu_percent": 2.3,
+     "memory_mb": 50.8,
+     "baseline_memory_mb": 50.5
+    },
+    "frontend": {
+     "rps": 25.35,
+     "error_ratio": 0.061,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 46.6,
+     "baseline_p95_ms": 47.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": "GET /api/recommendations",
+     "worst_op_error_ratio": 0.374,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /api/checkout",
+     "worst_op_p95_ms": 260.0,
+     "baseline_worst_op_p95_ms": 190.0,
+     "cpu_percent": 9.1,
+     "baseline_cpu_percent": 9.4,
+     "memory_mb": 114.9,
+     "baseline_memory_mb": 112.8
+    },
+    "frontend-proxy": {
+     "rps": 24.99,
+     "error_ratio": 0.032,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 47.3,
+     "baseline_p95_ms": 47.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": "GET",
+     "worst_op_error_ratio": 0.033,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST",
+     "worst_op_p95_ms": 4464.3,
+     "baseline_worst_op_p95_ms": 4308.7,
+     "cpu_percent": 3.7,
+     "baseline_cpu_percent": 3.8,
+     "memory_mb": 23.5,
+     "baseline_memory_mb": 23.4
+    },
+    "image-provider": {
+     "rps": 5.8,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /status",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.4,
+     "baseline_memory_mb": 4.4
+    },
+    "payment": {
+     "rps": 0.1,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.0,
+     "baseline_p95_ms": 24.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_p95_ms": 7.0,
+     "baseline_worst_op_p95_ms": 24.0,
+     "cpu_percent": 15.6,
+     "baseline_cpu_percent": 15.4,
+     "memory_mb": 120.6,
+     "baseline_memory_mb": 88.2
+    },
+    "product-catalog": {
+     "rps": 11.15,
+     "error_ratio": 0.069,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 42.9,
+     "baseline_p95_ms": 42.4,
+     "callers_error_ratio": 0.069,
+     "called_by": [
+      "checkout",
+      "frontend",
+      "recommendation"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_error_ratio": 0.085,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_p95_ms": 44.4,
+     "baseline_worst_op_p95_ms": 43.8,
+     "cpu_percent": 4.3,
+     "baseline_cpu_percent": 4.7,
+     "memory_mb": 11.6,
+     "baseline_memory_mb": 10.7
+    },
+    "quote": {
+     "rps": 0.29,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 2.5,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /getquote",
+     "worst_op_p95_ms": 2.5,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.2,
+     "memory_mb": 18.7,
+     "baseline_memory_mb": 18.6
+    },
+    "recommendation": {
+     "rps": 1.79,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 30.2,
+     "baseline_p95_ms": 34.2,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.RecommendationService/ListRecommendations",
+     "worst_op_p95_ms": 30.2,
+     "baseline_worst_op_p95_ms": 34.2,
+     "cpu_percent": 1.8,
+     "baseline_cpu_percent": 1.6,
+     "memory_mb": 192.4,
+     "baseline_memory_mb": 192.0
+    },
+    "shipping": {
+     "rps": 0.38,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 8.0,
+     "baseline_p95_ms": 8.0,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /get-quote",
+     "worst_op_p95_ms": 8.5,
+     "baseline_worst_op_p95_ms": 23.0,
+     "cpu_percent": 0.6,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.0,
+     "baseline_memory_mb": 4.0
+    }
+   },
+   "edges": [
+    {
+     "caller": "cart",
+     "callee": "flagd",
+     "calls": 67
+    },
+    {
+     "caller": "checkout",
+     "callee": "cart",
+     "calls": 26
+    },
+    {
+     "caller": "checkout",
+     "callee": "currency",
+     "calls": 36
+    },
+    {
+     "caller": "checkout",
+     "callee": "email",
+     "calls": 11
+    },
+    {
+     "caller": "checkout",
+     "callee": "payment",
+     "calls": 11
+    },
+    {
+     "caller": "checkout",
+     "callee": "product-catalog",
+     "calls": 29
+    },
+    {
+     "caller": "checkout",
+     "callee": "shipping",
+     "calls": 22
+    },
+    {
+     "caller": "frontend",
+     "callee": "cart",
+     "calls": 75
+    },
+    {
+     "caller": "frontend",
+     "callee": "checkout",
+     "calls": 15
+    },
+    {
+     "caller": "frontend",
+     "callee": "currency",
+     "calls": 10
+    },
+    {
+     "caller": "frontend",
+     "callee": "product-catalog",
+     "calls": 86
+    },
+    {
+     "caller": "frontend",
+     "callee": "recommendation",
+     "calls": 8
+    },
+    {
+     "caller": "frontend-proxy",
+     "callee": "frontend",
+     "calls": 143
+    },
+    {
+     "caller": "frontend-web",
+     "callee": "frontend-proxy",
+     "calls": 14
+    },
+    {
+     "caller": "load-generator",
+     "callee": "frontend-proxy",
+     "calls": 86
+    },
+    {
+     "caller": "recommendation",
+     "callee": "product-catalog",
+     "calls": 8
+    },
+    {
+     "caller": "shipping",
+     "callee": "quote",
+     "calls": 11
+    }
+   ],
+   "suspects": [
+    {
+     "service": "product-catalog",
+     "anomalous_dependencies": [],
+     "deepest": true,
+     "health": {
+      "rps": 11.15,
+      "error_ratio": 0.069,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 42.9,
+      "baseline_p95_ms": 42.4,
+      "callers_error_ratio": 0.069,
+      "called_by": [
+       "checkout",
+       "frontend",
+       "recommendation"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.ProductCatalogService/GetProduct",
+      "worst_op_error_ratio": 0.085,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+      "worst_op_p95_ms": 44.4,
+      "baseline_worst_op_p95_ms": 43.8,
+      "cpu_percent": 4.3,
+      "baseline_cpu_percent": 4.7,
+      "memory_mb": 11.6,
+      "baseline_memory_mb": 10.7
+     }
+    },
+    {
+     "service": "checkout",
+     "anomalous_dependencies": [
+      "product-catalog"
+     ],
+     "deepest": false,
+     "health": {
+      "rps": 0.13,
+      "error_ratio": 0.286,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 260.0,
+      "baseline_p95_ms": 186.0,
+      "callers_error_ratio": 0.286,
+      "called_by": [
+       "frontend"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_error_ratio": 0.286,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_p95_ms": 260.0,
+      "baseline_worst_op_p95_ms": 186.0,
+      "cpu_percent": 4.4,
+      "baseline_cpu_percent": 5.1,
+      "memory_mb": 11.1,
+      "baseline_memory_mb": 13.1
+     }
+    },
+    {
+     "service": "frontend",
+     "anomalous_dependencies": [
+      "checkout",
+      "product-catalog"
+     ],
+     "deepest": false,
+     "health": {
+      "rps": 25.35,
+      "error_ratio": 0.061,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 46.6,
+      "baseline_p95_ms": 47.9,
+      "callers_error_ratio": null,
+      "called_by": [],
+      "up": 1.0,
+      "worst_error_operation": "GET /api/recommendations",
+      "worst_op_error_ratio": 0.374,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "POST /api/checkout",
+      "worst_op_p95_ms": 260.0,
+      "baseline_worst_op_p95_ms": 190.0,
+      "cpu_percent": 9.1,
+      "baseline_cpu_percent": 9.4,
+      "memory_mb": 114.9,
+      "baseline_memory_mb": 112.8
+     }
+    }
+   ],
+   "engine": "native",
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": true,
+    "inconclusive": false,
+    "failed": false
+   }
+  },
+  "EvidenceTrail_ADK": {
+   "alert": "frontend 5xx ratio above 2% for 1m",
+   "model": "gemini-3.1-flash-lite",
+   "elapsed_s": 1.4,
+   "usage": {
+    "calls": 1,
+    "prompt_tokens": 7080,
+    "completion_tokens": 186,
+    "retries": 0,
+    "failures": 0,
+    "wait_s": 0.0,
+    "total_tokens": 7266
+   },
+   "trail": [
+    {
+     "step": "scan",
+     "t": 0,
+     "dur": 0.22,
+     "health_evidence_id": "M-6d4639",
+     "graph_evidence_id": "T-fbb6c0",
+     "suspects": [
+      {
+       "service": "product-catalog",
+       "anomalous_dependencies": [],
+       "deepest": true,
+       "health": {
+        "rps": 11.15,
+        "error_ratio": 0.069,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 42.9,
+        "baseline_p95_ms": 42.4,
+        "callers_error_ratio": 0.069,
+        "called_by": [
+         "checkout",
+         "frontend",
+         "recommendation"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.ProductCatalogService/GetProduct",
+        "worst_op_error_ratio": 0.085,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+        "worst_op_p95_ms": 44.4,
+        "baseline_worst_op_p95_ms": 43.8,
+        "cpu_percent": 4.3,
+        "baseline_cpu_percent": 4.7,
+        "memory_mb": 11.6,
+        "baseline_memory_mb": 10.7
+       }
+      },
+      {
+       "service": "checkout",
+       "anomalous_dependencies": [
+        "product-catalog"
+       ],
+       "deepest": false,
+       "health": {
+        "rps": 0.13,
+        "error_ratio": 0.286,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 260.0,
+        "baseline_p95_ms": 186.0,
+        "callers_error_ratio": 0.286,
+        "called_by": [
+         "frontend"
+        ],
+        "up": 1.0,
+        "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_error_ratio": 0.286,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+        "worst_op_p95_ms": 260.0,
+        "baseline_worst_op_p95_ms": 186.0,
+        "cpu_percent": 4.4,
+        "baseline_cpu_percent": 5.1,
+        "memory_mb": 11.1,
+        "baseline_memory_mb": 13.1
+       }
+      },
+      {
+       "service": "frontend",
+       "anomalous_dependencies": [
+        "checkout",
+        "product-catalog"
+       ],
+       "deepest": false,
+       "health": {
+        "rps": 25.35,
+        "error_ratio": 0.061,
+        "baseline_error_ratio": 0.0,
+        "p95_ms": 46.6,
+        "baseline_p95_ms": 47.9,
+        "callers_error_ratio": null,
+        "called_by": [],
+        "up": 1.0,
+        "worst_error_operation": "GET /api/recommendations",
+        "worst_op_error_ratio": 0.374,
+        "baseline_worst_op_error_ratio": 0.0,
+        "slowest_operation": "POST /api/checkout",
+        "worst_op_p95_ms": 260.0,
+        "baseline_worst_op_p95_ms": 190.0,
+        "cpu_percent": 9.1,
+        "baseline_cpu_percent": 9.4,
+        "memory_mb": 114.9,
+        "baseline_memory_mb": 112.8
+       }
+      }
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "product-catalog",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.22,
+     "dur": 0.07,
+     "evidence_ids": [
+      "L-6b059c"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "checkout",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.22,
+     "dur": 0.07,
+     "evidence_ids": [
+      "L-7c7f05"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_logs",
+     "args": {
+      "service": "frontend",
+      "level": "ERROR+WARN"
+     },
+     "t": 0.22,
+     "dur": 0.07,
+     "evidence_ids": [
+      "L-11c670",
+      "L-ffea5c"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_error_traces",
+     "args": {
+      "service": "frontend"
+     },
+     "t": 0.22,
+     "dur": 0.07,
+     "evidence_ids": [
+      "T-9d9de2",
+      "T-ad8814",
+      "T-bf116d",
+      "T-b9f85f",
+      "T-42a126"
+     ]
+    },
+    {
+     "step": "tool",
+     "tool": "get_recent_changes",
+     "args": {},
+     "t": 0.22,
+     "dur": 0.07,
+     "evidence_ids": []
+    },
+    {
+     "step": "llm",
+     "t": 1.42,
+     "dur": 0,
+     "engine": "adk",
+     "tokens": 7266,
+     "model": "gemini-3.1-flash-lite",
+     "requested": [
+      "submit_diagnosis"
+     ]
+    }
+   ],
+   "topology_suspects": [
+    "product-catalog",
+    "checkout",
+    "frontend"
+   ],
+   "verdict": "DIAGNOSIS",
+   "root_cause_service": "product-catalog",
+   "fault_type": "code_error",
+   "ranked_candidates": [
+    "product-catalog"
+   ],
+   "confidence": 1.0,
+   "summary": "The incident is caused by `product-catalog` experiencing I/O errors while accessing its underlying storage/database, as indicated by logs. This failure propagates upstream to `checkout` and `frontend`.",
+   "claims": [
+    {
+     "quote": "failed to query product: pq: could not read block in file \"base/16384/24576\": Input/output error",
+     "is_root_cause_claim": true,
+     "text": "product-catalog is failing due to an I/O error when reading from its database, which is the deepest anomalous service.",
+     "evidence_ids": [
+      "L-6b059c"
+     ],
+     "evidence": [
+      {
+       "id": "L-6b059c",
+       "kind": "log",
+       "ref": "opensearch:product-catalog:h2BlK6IBqjqp",
+       "text": "failed to query product: pq: could not read block in file \"base/16384/24576\": Input/output error",
+       "meta": {
+        "service": "product-catalog",
+        "line": "h2BlK6IBqjqp043vG29l",
+        "ts": "2026-11-30T07:39:35.626Z",
+        "level": "ERROR",
+        "trace_id": "841aa46adbc80bc2734a328aa8ff5d65",
+        "count_in_window": 95
+       }
+      }
+     ]
+    }
+   ],
+   "dropped_claims": [],
+   "evidence_precision": 1.0,
+   "rejected_hypotheses": [],
+   "suggested_action": null,
+   "evidence_items": 11,
+   "health": {
+    "ad": {
+     "rps": 0.77,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 8.0,
+     "baseline_p95_ms": 22.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.AdService/GetAds",
+     "worst_op_p95_ms": 8.3,
+     "baseline_worst_op_p95_ms": 13.0,
+     "cpu_percent": 1.3,
+     "baseline_cpu_percent": 1.3,
+     "memory_mb": 248.9,
+     "baseline_memory_mb": 247.0
+    },
+    "cart": {
+     "rps": 2.96,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.9,
+     "baseline_p95_ms": 6.8,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /oteldemo.CartService/EmptyCart",
+     "worst_op_p95_ms": 30.0,
+     "baseline_worst_op_p95_ms": 3.9,
+     "cpu_percent": 1.1,
+     "baseline_cpu_percent": 1.4,
+     "memory_mb": 31.2,
+     "baseline_memory_mb": 30.3
+    },
+    "checkout": {
+     "rps": 0.13,
+     "error_ratio": 0.286,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 260.0,
+     "baseline_p95_ms": 186.0,
+     "callers_error_ratio": 0.286,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_error_ratio": 0.286,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+     "worst_op_p95_ms": 260.0,
+     "baseline_worst_op_p95_ms": 186.0,
+     "cpu_percent": 4.4,
+     "baseline_cpu_percent": 5.1,
+     "memory_mb": 11.1,
+     "baseline_memory_mb": 13.1
+    },
+    "currency": {
+     "rps": 2.3,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout",
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.CurrencyService/Convert",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.9,
+     "baseline_cpu_percent": 0.9,
+     "memory_mb": 2.5,
+     "baseline_memory_mb": 2.5
+    },
+    "email": {
+     "rps": 0.1,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 30.0,
+     "baseline_p95_ms": 37.0,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /send_order_confirmation",
+     "worst_op_p95_ms": 30.0,
+     "baseline_worst_op_p95_ms": 37.0,
+     "cpu_percent": 2.1,
+     "baseline_cpu_percent": 2.3,
+     "memory_mb": 50.8,
+     "baseline_memory_mb": 50.5
+    },
+    "frontend": {
+     "rps": 25.35,
+     "error_ratio": 0.061,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 46.6,
+     "baseline_p95_ms": 47.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": "GET /api/recommendations",
+     "worst_op_error_ratio": 0.374,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /api/checkout",
+     "worst_op_p95_ms": 260.0,
+     "baseline_worst_op_p95_ms": 190.0,
+     "cpu_percent": 9.1,
+     "baseline_cpu_percent": 9.4,
+     "memory_mb": 114.9,
+     "baseline_memory_mb": 112.8
+    },
+    "frontend-proxy": {
+     "rps": 24.99,
+     "error_ratio": 0.032,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 47.3,
+     "baseline_p95_ms": 47.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": "GET",
+     "worst_op_error_ratio": 0.033,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST",
+     "worst_op_p95_ms": 4464.3,
+     "baseline_worst_op_p95_ms": 4308.7,
+     "cpu_percent": 3.7,
+     "baseline_cpu_percent": 3.8,
+     "memory_mb": 23.5,
+     "baseline_memory_mb": 23.4
+    },
+    "image-provider": {
+     "rps": 5.8,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 1.9,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "GET /status",
+     "worst_op_p95_ms": 1.9,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 0.7,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.4,
+     "baseline_memory_mb": 4.4
+    },
+    "payment": {
+     "rps": 0.1,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 7.0,
+     "baseline_p95_ms": 24.0,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "checkout"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.PaymentService/Charge",
+     "worst_op_p95_ms": 7.0,
+     "baseline_worst_op_p95_ms": 24.0,
+     "cpu_percent": 15.6,
+     "baseline_cpu_percent": 15.4,
+     "memory_mb": 120.6,
+     "baseline_memory_mb": 88.2
+    },
+    "product-catalog": {
+     "rps": 11.15,
+     "error_ratio": 0.069,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 42.9,
+     "baseline_p95_ms": 42.4,
+     "callers_error_ratio": 0.069,
+     "called_by": [
+      "checkout",
+      "frontend",
+      "recommendation"
+     ],
+     "up": 1.0,
+     "worst_error_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_error_ratio": 0.085,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+     "worst_op_p95_ms": 44.4,
+     "baseline_worst_op_p95_ms": 43.8,
+     "cpu_percent": 4.3,
+     "baseline_cpu_percent": 4.7,
+     "memory_mb": 11.6,
+     "baseline_memory_mb": 10.7
+    },
+    "quote": {
+     "rps": 0.29,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 2.5,
+     "baseline_p95_ms": 1.9,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /getquote",
+     "worst_op_p95_ms": 2.5,
+     "baseline_worst_op_p95_ms": 1.9,
+     "cpu_percent": 1.2,
+     "baseline_cpu_percent": 1.2,
+     "memory_mb": 18.7,
+     "baseline_memory_mb": 18.6
+    },
+    "recommendation": {
+     "rps": 1.79,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 30.2,
+     "baseline_p95_ms": 34.2,
+     "callers_error_ratio": 0.0,
+     "called_by": [
+      "frontend"
+     ],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "oteldemo.RecommendationService/ListRecommendations",
+     "worst_op_p95_ms": 30.2,
+     "baseline_worst_op_p95_ms": 34.2,
+     "cpu_percent": 1.8,
+     "baseline_cpu_percent": 1.6,
+     "memory_mb": 192.4,
+     "baseline_memory_mb": 192.0
+    },
+    "shipping": {
+     "rps": 0.38,
+     "error_ratio": 0.0,
+     "baseline_error_ratio": 0.0,
+     "p95_ms": 8.0,
+     "baseline_p95_ms": 8.0,
+     "callers_error_ratio": null,
+     "called_by": [],
+     "up": 1.0,
+     "worst_error_operation": null,
+     "worst_op_error_ratio": 0.0,
+     "baseline_worst_op_error_ratio": 0.0,
+     "slowest_operation": "POST /get-quote",
+     "worst_op_p95_ms": 8.5,
+     "baseline_worst_op_p95_ms": 23.0,
+     "cpu_percent": 0.6,
+     "baseline_cpu_percent": 0.7,
+     "memory_mb": 4.0,
+     "baseline_memory_mb": 4.0
+    }
+   },
+   "edges": [
+    {
+     "caller": "cart",
+     "callee": "flagd",
+     "calls": 67
+    },
+    {
+     "caller": "checkout",
+     "callee": "cart",
+     "calls": 26
+    },
+    {
+     "caller": "checkout",
+     "callee": "currency",
+     "calls": 42
+    },
+    {
+     "caller": "checkout",
+     "callee": "email",
+     "calls": 13
+    },
+    {
+     "caller": "checkout",
+     "callee": "payment",
+     "calls": 13
+    },
+    {
+     "caller": "checkout",
+     "callee": "product-catalog",
+     "calls": 33
+    },
+    {
+     "caller": "checkout",
+     "callee": "shipping",
+     "calls": 26
+    },
+    {
+     "caller": "frontend",
+     "callee": "ad",
+     "calls": 1
+    },
+    {
+     "caller": "frontend",
+     "callee": "cart",
+     "calls": 75
+    },
+    {
+     "caller": "frontend",
+     "callee": "checkout",
+     "calls": 17
+    },
+    {
+     "caller": "frontend",
+     "callee": "currency",
+     "calls": 10
+    },
+    {
+     "caller": "frontend",
+     "callee": "product-catalog",
+     "calls": 88
+    },
+    {
+     "caller": "frontend",
+     "callee": "recommendation",
+     "calls": 6
+    },
+    {
+     "caller": "frontend-proxy",
+     "callee": "frontend",
+     "calls": 153
+    },
+    {
+     "caller": "frontend-web",
+     "callee": "frontend-proxy",
+     "calls": 14
+    },
+    {
+     "caller": "load-generator",
+     "callee": "frontend-proxy",
+     "calls": 100
+    },
+    {
+     "caller": "recommendation",
+     "callee": "product-catalog",
+     "calls": 6
+    },
+    {
+     "caller": "shipping",
+     "callee": "quote",
+     "calls": 13
+    }
+   ],
+   "suspects": [
+    {
+     "service": "product-catalog",
+     "anomalous_dependencies": [],
+     "deepest": true,
+     "health": {
+      "rps": 11.15,
+      "error_ratio": 0.069,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 42.9,
+      "baseline_p95_ms": 42.4,
+      "callers_error_ratio": 0.069,
+      "called_by": [
+       "checkout",
+       "frontend",
+       "recommendation"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.ProductCatalogService/GetProduct",
+      "worst_op_error_ratio": 0.085,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.ProductCatalogService/GetProduct",
+      "worst_op_p95_ms": 44.4,
+      "baseline_worst_op_p95_ms": 43.8,
+      "cpu_percent": 4.3,
+      "baseline_cpu_percent": 4.7,
+      "memory_mb": 11.6,
+      "baseline_memory_mb": 10.7
+     }
+    },
+    {
+     "service": "checkout",
+     "anomalous_dependencies": [
+      "product-catalog"
+     ],
+     "deepest": false,
+     "health": {
+      "rps": 0.13,
+      "error_ratio": 0.286,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 260.0,
+      "baseline_p95_ms": 186.0,
+      "callers_error_ratio": 0.286,
+      "called_by": [
+       "frontend"
+      ],
+      "up": 1.0,
+      "worst_error_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_error_ratio": 0.286,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "oteldemo.CheckoutService/PlaceOrder",
+      "worst_op_p95_ms": 260.0,
+      "baseline_worst_op_p95_ms": 186.0,
+      "cpu_percent": 4.4,
+      "baseline_cpu_percent": 5.1,
+      "memory_mb": 11.1,
+      "baseline_memory_mb": 13.1
+     }
+    },
+    {
+     "service": "frontend",
+     "anomalous_dependencies": [
+      "checkout",
+      "product-catalog"
+     ],
+     "deepest": false,
+     "health": {
+      "rps": 25.35,
+      "error_ratio": 0.061,
+      "baseline_error_ratio": 0.0,
+      "p95_ms": 46.6,
+      "baseline_p95_ms": 47.9,
+      "callers_error_ratio": null,
+      "called_by": [],
+      "up": 1.0,
+      "worst_error_operation": "GET /api/recommendations",
+      "worst_op_error_ratio": 0.374,
+      "baseline_worst_op_error_ratio": 0.0,
+      "slowest_operation": "POST /api/checkout",
+      "worst_op_p95_ms": 260.0,
+      "baseline_worst_op_p95_ms": 190.0,
+      "cpu_percent": 9.1,
+      "baseline_cpu_percent": 9.4,
+      "memory_mb": 114.9,
+      "baseline_memory_mb": 112.8
+     }
+    }
+   ],
+   "engine": "adk",
+   "score": {
+    "top1": true,
+    "top3": true,
+    "type_ok": true,
+    "inconclusive": false,
+    "failed": false
+   }
+  }
+ },
+ "window": [
+  1796024256.5309415,
+  1796024376.5309415
+ ]
+}
