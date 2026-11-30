@@ -393,8 +393,8 @@ text(s, 13.45, 7.0, 6.1, 2.8, [
     {"t": [("Open core: ", {"bold": True}), ("free self-hosted investigator drives adoption", {"color": MUTED})], "bullet": True},
     {"t": [("Team plan: ", {"bold": True}), ("per-cluster monthly subscription: history, approvals, audit, SSO", {"color": MUTED})], "bullet": True},
     {"t": [("MSP licence: ", {"bold": True}), ("per-client pricing for systems integrators", {"color": MUTED})], "bullet": True},
-    {"t": [("Unit cost & speed: ", {"bold": True}), (f"median {EV['EvidenceTrail']['tokens']:,} Gemini tokens and {EV['EvidenceTrail']['median_s']:g} s per incident "
-            f"({EV['EvidenceTrail']['median_s_nowait']:.1f} s without Gemini overload waits; single prompt {EV['B0_single_prompt']['median_s']:g} s)" if EV else "Gemini tokens per incident measured in every run", {"color": MUTED})], "bullet": True},
+    {"t": [("Unit cost & speed: ", {"bold": True}), (f"median {EV['EvidenceTrail']['tokens']:,} Gemini tokens vs {EV['B0_single_prompt']['tokens']:,} for a single prompt; "
+            f"{EV['EvidenceTrail']['median_s']:g}\u00a0s per incident ({EV['EvidenceTrail']['median_s_nowait']:.1f}\u00a0s without Gemini waits) vs {EV['B0_single_prompt']['median_s']:g}\u00a0s" if EV else "Gemini tokens per incident measured in every run", {"color": MUTED})], "bullet": True},
 ], size=13, spacing=6)
 
 # ================================================================== slide 5
