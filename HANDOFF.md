@@ -9,7 +9,7 @@ CODERED '26 (E-Cell BMSIT&M, Bengaluru, on Unstop), **Track 1 · Niveus Solution
 
 | Stage | Date | Format | Status |
 |---|---|---|---|
-| Round 1 | deadline extended to 30 Nov 2026, 11:59 PM IST (was 27 Nov) | Deck (official template) + demo video | Submitted files: `deck/` builds the deck; video in `docs/demo/` |
+| Round 1 | deadline extended to 1 Dec 2026 (was 27 Nov, then 30 Nov; confirm the time on Unstop) | Deck (official template) + demo video | Submitted files: `deck/` builds the deck; video in `docs/demo/` |
 | Round 2 | 12–13 Dec 2026 (Round 1 results 2 Dec; Round 2 results 14 Dec) | Online Meet evaluation | **Next** |
 | Finale | 28–29 Dec 2026, BMSIT&M (confirmed by the official brochure; the Niveus brief's 3–4 Dec is out of date) | 24-hour on-site sprint | |
 
