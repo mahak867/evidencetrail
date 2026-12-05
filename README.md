@@ -4,11 +4,22 @@
 
 EvidenceTrail helps an on-call engineer reach a checked root-cause diagnosis in the first minutes after an alert, using Google Gemini. It enforces one rule: **no evidence, no claim**. Every statement in a diagnosis must cite a log line, trace or metric window that the system actually fetched during the investigation. When the evidence is weak, the verdict is **INCONCLUSIVE** instead of a guess. Nothing in the system changes without human approval.
 
+![EvidenceTrail diagnosis screen: root cause, confidence, evidence precision and blast-radius service map](deck/poster.png)
+
+| | |
+|---|---|
+| **For** | On-call engineers / SREs who have just been paged |
+| **Status** | Working prototype, evaluated on a 9-service test environment with injected faults. Not production-ready |
+| **Live demo** | [evidencetrail.vercel.app](https://evidencetrail.vercel.app) (static demo; add `?tour=1` for a guided tour) |
+| **Demo video** | [`docs/demo/EvidenceTrail_demo.mp4`](docs/demo/EvidenceTrail_demo.mp4) (2:10) |
+| **Stack** | Python 3.11+, FastAPI, Google Gemini API, Google ADK, MCP, Prometheus, Jaeger, Docker Compose |
+| **Run it** | See [Quick start](#quick-start) (needs Docker and a Gemini API key) |
+| **License** | None specified in the repository |
+
 > CODERED '26 · Track 1 Niveus Solutions (NTT DATA) · PS2: AI Incident Investigation for Cloud-Native Systems
 
 | | |
 |---|---|
-| **User** | On-call engineer / SRE, just paged |
 | **Bottleneck** | Root-cause localisation in the first minutes, while one fault makes alerts fire in several services |
 | **Metric** | Top-1 / top-3 root-cause accuracy and time to diagnosis, against two baselines on the same injected faults |
 
